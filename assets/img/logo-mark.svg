@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tarrés">
+  <defs>
+    <linearGradient id="tg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ee2a31"/>
+      <stop offset=".55" stop-color="#d51f26"/>
+      <stop offset="1" stop-color="#a40f16"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 8.5C4 6 6 4 8.5 4h47c2.5 0 4.5 2 4.5 4.5v47c0 2.5-2 4.5-4.5 4.5h-47C6 60 4 58 4 55.5v-47Z" fill="url(#tg)"/>
+  <path d="M10 14.5h46l-3.1 9.2H33.7L27 49H15.4l6.7-25.3H6.9l3.1-9.2Z" fill="#fff"/>
+  <path d="M18 54.5h22" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+  <circle cx="46" cy="54.5" r="3" fill="#fff" opacity=".85"/>
+</svg>

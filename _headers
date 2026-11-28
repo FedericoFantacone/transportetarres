@@ -1,0 +1,20 @@
+# Cloudflare Pages · headers del sitio de Transportes Tarrés
+# https://developers.cloudflare.com/pages/configuration/headers/
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Strict-Transport-Security: max-age=31536000
+
+# El HTML siempre se revalida para que los cambios se vean al instante.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Assets estáticos: una semana de caché (los nombres no llevan hash).
+/assets/*
+  Cache-Control: public, max-age=604800

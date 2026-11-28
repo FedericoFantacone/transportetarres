@@ -1,0 +1,11 @@
+# Proyecto de Cloudflare Pages.
+# Permite desplegar también desde la terminal con:
+#   npx wrangler pages deploy .
+#
+# En el panel de Cloudflare (Pages → conectado a Git) usar:
+#   Framework preset:      None
+#   Build command:         (vacío)
+#   Build output directory: /
+name = "transportetarres"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-28"

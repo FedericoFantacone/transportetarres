@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página no encontrada · Transportes Tarrés</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .nf {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px var(--pad);
+    background: var(--paper);
+  }
+  .nf__brand { display: inline-flex; align-items: center; gap: 12px; margin-bottom: clamp(40px, 8vh, 80px); }
+  .nf__brand img { width: 44px; height: 44px; }
+  .nf__brand span { display: flex; flex-direction: column; line-height: 1; }
+  .nf__brand b { font-family: var(--font-serif); font-size: 22px; font-weight: 600; }
+  .nf__brand small { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .nf__num { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--red); margin-bottom: 18px; }
+  .nf h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(3rem, 9vw, 6.5rem); line-height: .95; letter-spacing: -.03em; }
+  .nf h1 em { display: block; color: var(--red); font-style: italic; }
+  .nf p { max-width: 42ch; margin-top: 26px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .nf .btn--ghost { border-color: var(--line); color: var(--ink); }
+  .nf .btn--ghost:hover { background: var(--paper-2); border-color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="nf">
+  <a class="nf__brand" href="/">
+    <img src="assets/img/logo-mark.svg" alt="" width="44" height="44">
+    <span><b>Tarrés</b><small>Transportes</small></span>
+  </a>
+  <p class="nf__num">Error 404</p>
+  <h1>Esa ruta <em>no existe.</em></h1>
+  <p>La página que buscás no está disponible o cambió de dirección. Volvé al inicio o escribinos y te orientamos.</p>
+  <div class="nf__actions">
+    <a class="btn btn--red" href="/">Volver al inicio
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+    </a>
+    <a class="btn btn--ghost" href="tel:+542233466022">223 346-6022</a>
+  </div>
+</main>
+</body>
+</html>
