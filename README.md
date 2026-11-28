@@ -1,8 +1,12 @@
 # Transportes Tarrés — Sitio de presentación
 
-Sitio web estático, sin dependencias ni build, para **Transportes Tarrés** (Mar del Plata).
+Sitio web sin frameworks ni build para **Transportes Tarrés** (Mar del Plata).
 Estética editorial limpia sobre papel cálido: tipografía serif, mucho aire y el rojo de
 la marca como único acento. El camión y la operación real son los protagonistas.
+
+Además del sitio público, el proyecto incluye un **portal de empleado** para fichar
+entrada y salida y un **panel de gestión** para el administrador, con persistencia en
+Cloudflare D1 (ver [Control de asistencia](#control-de-asistencia-portal-de-empleado)).
 
 ---
 
@@ -19,7 +23,7 @@ el video y las fuentes con más fidelidad.
 
 ### Deploy
 
-Es un sitio 100 % estático, sin build. Preparado para **Cloudflare Pages desde Git**.
+Es un sitio sin build. Preparado para **Cloudflare Pages desde Git**.
 
 #### Cloudflare Pages (recomendado)
 
@@ -39,8 +43,9 @@ También se puede publicar desde la terminal con `npx wrangler pages deploy .`
 > reemplaza por uno más pesado, hay que comprimirlo o alojarlo en R2/Stream.
 
 El sitio también funciona en Netlify, Vercel (framework: Other) o cualquier
-hosting tradicional con soporte HTML/CSS/JS. No requiere variables de entorno
-ni backend.
+hosting tradicional con soporte HTML/CSS/JS. Para el portal de empleado sí hacen
+falta Cloudflare Pages Functions y D1; sin ese binding `/portal` y `/admin` muestran
+un aviso de configuración pendiente.
 
 ---
 
@@ -51,14 +56,28 @@ ni backend.
 ├── index.html
 ├── 404.html
 ├── _headers            # headers y caché de Cloudflare Pages
-├── wrangler.toml       # config de Cloudflare Pages
+├── _routes.json        # Pages Functions solo en /api/*
+├── wrangler.toml       # config de Cloudflare Pages (+ binding D1)
+├── schema.sql          # esquema de la base de asistencia
 ├── robots.txt
 ├── sitemap.xml
+├── portal/
+│   └── index.html      # portal del empleado (fichaje)
+├── admin/
+│   └── index.html      # panel de gestión
+├── functions/
+│   ├── _lib/           # http, auth, fechas, asistencia, geocerca
+│   └── api/            # auth, time y endpoints de administración
+├── scripts/
+│   └── crear-admin.mjs # genera el SQL del usuario administrador
 ├── assets/
 │   ├── css/
-│   │   └── style.css
+│   │   ├── style.css
+│   │   └── app.css     # estilos del portal y del panel
 │   ├── js/
-│   │   └── main.js
+│   │   ├── main.js
+│   │   ├── portal.js
+│   │   └── admin.js
 │   ├── fonts/
 │   │   ├── fraunces-var.woff2
 │   │   ├── fraunces-italic.woff2
@@ -154,6 +173,117 @@ Ambos son **presentacionales** en esta etapa:
    (sección “Formulario presentacional”).
 2. **WhatsApp:** reemplazar el panel por un enlace `https://wa.me/<número>` con mensaje
    predefinido. El contenedor está al final de `index.html` (`div.wa`).
+
+---
+
+## Control de asistencia (portal de empleado)
+
+Cada empleado ficha **desde su celular**: entra a `/portal` con su legajo y un PIN de
+6 números, y toca "Fichar entrada" o "Fichar salida". El administrador entra a `/admin`
+con usuario y contraseña propios y ve el día en curso, la asistencia mensual de cada
+persona y puede exportar el mes a CSV.
+
+**Cómo se llega:**
+
+- Botón "Portal de empleado" en el header del sitio (desktop).
+- Ítem "07 · Portal de empleado" en el menú móvil.
+- Link en la columna Navegación del footer.
+- Directo: `https://transportetarres.com.ar/portal/` (para el QR de la puerta).
+- Administración: `https://transportetarres.com.ar/admin/`.
+
+### Qué hace el sistema
+
+| Área | Detalle |
+|---|---|
+| Fichaje | Entrada y salida con hora del servidor (no del celular). |
+| Geocerca | Opcional. Valida que el celular esté dentro del radio configurado. |
+| Tardanzas | Compara la entrada con el horario fijo del empleado + tolerancia. |
+| Resumen diario | Empareja entradas y salidas, calcula minutos trabajados. |
+| Resumen mensual | Días trabajados, horas, tardanzas y ausencias por empleado. |
+| Correcciones | El admin agrega fichajes manuales o anula los existentes. |
+| Auditoría | Cada alta, baja, corrección o cambio de configuración queda registrado. |
+| Exportación | CSV del mes, separado por `;` y con BOM para abrir en Excel. |
+| Seguridad | Contraseñas con PBKDF2-SHA256, cookie HttpOnly, bloqueo tras 5 intentos. |
+
+### Puesta en marcha (una sola vez)
+
+Requisitos: cuenta de Cloudflare y Node 18 o superior.
+
+```bash
+# 1. Crear la base D1
+npx wrangler d1 create tarres-asistencia
+
+# 2. Crear las tablas
+npx wrangler d1 execute tarres-asistencia --remote --file=schema.sql
+
+# 3. Generar el usuario administrador (mínimo 12 caracteres de contraseña)
+node scripts/crear-admin.mjs jefe "UnaClaveLargaSegura2026"
+npx wrangler d1 execute tarres-asistencia --remote --file=admin.sql
+rm admin.sql          # contiene el hash: no se versiona
+```
+
+Después, en el panel de Cloudflare:
+
+1. **Pages → transportetarres → Settings → Functions → D1 database bindings**.
+2. Agregar el binding: variable `DB`, base `tarres-asistencia`.
+3. Volver a desplegar (`git push` o *Retry deployment*).
+4. Entrar a `/admin`, cargar los empleados con su legajo, PIN y horario.
+5. Ir a **Configuración**, tocar "Usar mi ubicación actual" desde la puerta de
+   Belgrano 4766 y activar la geocerca. Probarlo con un celular antes de avisar.
+
+Para **cambiar la contraseña del administrador**, se vuelve a correr
+`scripts/crear-admin.mjs` con la nueva clave y se aplica el `admin.sql` generado:
+el `ON CONFLICT` actualiza el hash sin tocar el resto del sistema.
+
+El mismo binding se puede declarar en `wrangler.toml` (bloque comentado) para
+desarrollo local:
+
+```bash
+npx wrangler pages dev . --d1=DB=tarres-asistencia
+```
+
+### Modelo de datos
+
+La tabla central es `time_entries`: **cada fichaje es una fila nueva y nunca se
+sobrescribe**. Las correcciones agregan filas `source = 'manual'` y las anulaciones
+marcan `voided_at`. Los resúmenes diarios y mensuales se calculan desde los eventos,
+así que siempre se pueden reconstruir. Las fechas se guardan en UTC y se muestran en
+hora de Argentina (UTC-3, sin horario de verano).
+
+```
+employees ─┬─ users            (rol admin | employee, PIN hasheado)
+           ├─ schedules        (horario fijo por día de la semana)
+           └─ time_entries     (append-only: in | out + ubicación + IP hasheada)
+
+sessions      (cookie HttpOnly, 30 días empleado / 2 días admin)
+audit_log     (quién hizo qué y cuándo)
+settings      (geocerca y datos de la empresa)
+```
+
+### API
+
+| Método y ruta | Quién | Para qué |
+|---|---|---|
+| `GET/POST/DELETE /api/auth` | todos | Sesión actual, login y logout. |
+| `GET /api/time?month=YYYY-MM` | empleado | Su día y su mes. |
+| `POST /api/time` | empleado | Fichar (`{ action: "in" \| "out", latitude, longitude }`). |
+| `GET /api/admin/overview` | admin | Estado del día. |
+| `GET/POST /api/admin/employees` | admin | Listado y alta. |
+| `GET/PATCH/DELETE /api/admin/employees/:id` | admin | Editar, resetear PIN o dar de baja. |
+| `GET/POST /api/admin/attendance` | admin | Mes de un empleado, alta y anulación de fichajes. |
+| `GET /api/admin/export?month=YYYY-MM` | admin | CSV del mes. |
+| `GET/PUT /api/admin/settings` | admin | Geocerca. |
+
+### Criterios y límites
+
+- Un admin puede cargar fichajes pasados, pero no futuros.
+- Si alguien olvida la salida, el día queda "Salida pendiente" y se corrige desde el panel.
+- La geocerca se apoya en el GPS del celular: es una validación razonable, no una prueba
+  biométrica. Quien quiera falsearla puede hacerlo con apps de ubicación simulada.
+- Este registro **complementa** el libro de sueldos; el formato final de liquidación
+  conviene validarlo con el contador (Ley 20.744, Ley 11.544, Ley 25.326).
+- Respaldo: exportar el CSV del mes y, para una copia completa, usar
+  `npx wrangler d1 export tarres-asistencia --remote --output=respaldo.sql`.
 
 ---
 

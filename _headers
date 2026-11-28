@@ -15,6 +15,22 @@
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
+# Portal y panel: privados, sin caché y sin indexación.
+/portal/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: geolocation=(self), microphone=(), camera=()
+
+/admin/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: geolocation=(self), microphone=(), camera=()
+
+# La API nunca se cachea.
+/api/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
 # Assets estáticos: una semana de caché (los nombres no llevan hash).
 /assets/*
   Cache-Control: public, max-age=604800

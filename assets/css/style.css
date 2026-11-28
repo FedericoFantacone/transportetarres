@@ -283,6 +283,20 @@ fieldset { margin: 0; padding: 0; border: 0; }
 }
 .nav__link:hover::after { transform: scaleX(1); transform-origin: left; }
 .header__actions { display: flex; align-items: center; gap: 10px; }
+.header__portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--ink-2);
+  border-bottom: 1px solid transparent;
+  transition: color .25s, border-color .25s;
+}
+.header__portal svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.header__portal:hover { color: var(--red); border-bottom-color: var(--red); }
 
 .menu-toggle {
   display: none;
@@ -1183,6 +1197,7 @@ body.menu-open { overflow: hidden; }
   .site-head:not(.is-scrolled) .brand__name { color: var(--paper); }
   .site-head:not(.is-scrolled) .brand__sub { color: rgba(247, 243, 236, .65); }
   .site-head:not(.is-scrolled) .nav__link { color: rgba(247, 243, 236, .92); }
+  .site-head:not(.is-scrolled) .header__portal { color: rgba(247, 243, 236, .92); }
   .site-head:not(.is-scrolled) .menu-toggle { border-color: rgba(247, 243, 236, .4); }
   .site-head:not(.is-scrolled) .menu-toggle span { background: var(--paper); }
   .site-head.is-scrolled {
@@ -1197,6 +1212,7 @@ body.menu-open { overflow: hidden; }
   .nav { display: none; }
   .menu-toggle { display: block; }
   .header__cta { display: none; }
+  .header__portal { display: none; }
   .header__actions { margin-left: auto; }
   .hero__inner { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-bottom: 90px; }
   .route-card { max-width: 420px; }

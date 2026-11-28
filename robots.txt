@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /portal/
+Disallow: /api/
 
 Sitemap: https://transportetarres.com.ar/sitemap.xml

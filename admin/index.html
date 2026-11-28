@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel de gestión · Transportes Tarrés</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/logo-mark.svg">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script src="/assets/js/admin.js" defer></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login" id="login-view">
+  <div class="login__card">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-mark.svg" alt="" width="34" height="34">
+      <span class="brand__text">
+        <span class="brand__name">Tarrés</span>
+        <span class="brand__sub">Transportes</span>
+      </span>
+    </a>
+    <p class="eyebrow">Administración</p>
+    <h1>Panel de gestión.</h1>
+    <p>Asistencia, empleados y fichajes de Transportes Tarrés.</p>
+
+    <form id="login-form">
+      <label class="field">
+        <span>Usuario</span>
+        <input type="text" id="login-user" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <input type="password" id="login-pass" autocomplete="current-password" required>
+      </label>
+      <div class="alert alert--error" id="login-error" hidden></div>
+      <button class="btn btn--red btn--block" type="submit" id="login-submit">Ingresar</button>
+    </form>
+  </div>
+  <p class="login__foot"><a href="/">Volver al sitio de Transportes Tarrés</a></p>
+</section>
+
+<!-- APP -->
+<div id="app-view" hidden>
+  <header class="app-top">
+    <div class="app-top__inner">
+      <a class="brand" href="/">
+        <img src="/assets/img/logo-mark.svg" alt="" width="34" height="34">
+        <span class="brand__text">
+          <span class="brand__name">Tarrés</span>
+          <span class="brand__sub">Gestión de asistencia</span>
+        </span>
+      </a>
+      <span class="app-top__spacer"></span>
+      <div class="app-user">
+        <span id="user-name">—</span>
+        <span class="app-user__avatar" id="user-initial">A</span>
+      </div>
+      <button class="btn btn--ghost btn--sm" type="button" id="logout-btn">Salir</button>
+    </div>
+  </header>
+
+  <main class="app-wrap">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Administración</p>
+        <h1>Asistencia del personal</h1>
+        <p id="page-subtitle">—</p>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab is-active" type="button" data-tab="today">Hoy</button>
+      <button class="tab" type="button" data-tab="employees">Empleados</button>
+      <button class="tab" type="button" data-tab="attendance">Asistencia</button>
+      <button class="tab" type="button" data-tab="settings">Configuración</button>
+    </nav>
+
+    <!-- HOY -->
+    <section id="tab-today">
+      <div class="alert" id="geo-alert" hidden>
+        <span>La geocerca está desactivada. Los empleados pueden fichar desde cualquier lugar.
+        <a href="#" data-go-tab="settings" style="text-decoration:underline">Configurarla</a>.</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat stat--green">
+          <span class="stat__label">Presentes</span>
+          <span class="stat__value" id="stat-present">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">En la empresa</span>
+          <span class="stat__value" id="stat-open">—</span>
+        </div>
+        <div class="stat stat--amber">
+          <span class="stat__label">Llegaron tarde</span>
+          <span class="stat__value" id="stat-late">—</span>
+        </div>
+        <div class="stat stat--red">
+          <span class="stat__label">Ausentes</span>
+          <span class="stat__value" id="stat-absent">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <h2>Hoy</h2>
+            <p id="today-label">—</p>
+          </div>
+          <button class="btn btn--ghost btn--sm" type="button" id="refresh-today">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Horario</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Horas</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="today-body">
+              <tr><td colspan="7" class="empty">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPLEADOS -->
+    <section id="tab-employees" hidden>
+      <div class="toolbar">
+        <label class="field">
+          <span>Buscar</span>
+          <input type="search" id="employee-search" placeholder="Nombre o legajo">
+        </label>
+        <span class="toolbar__spacer"></span>
+        <button class="btn btn--red" type="button" id="new-employee">Nuevo empleado</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Horario</th>
+                <th>Usuario</th>
+                <th>Último ingreso</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="employees-body">
+              <tr><td colspan="6" class="empty">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASISTENCIA -->
+    <section id="tab-attendance" hidden>
+      <div class="toolbar">
+        <label class="field">
+          <span>Empleado</span>
+          <select id="att-employee"></select>
+        </label>
+        <label class="field">
+          <span>Mes</span>
+          <input type="month" id="att-month">
+        </label>
+        <span class="toolbar__spacer"></span>
+        <button class="btn btn--ghost" type="button" id="att-export">Exportar CSV</button>
+        <button class="btn btn--red" type="button" id="add-entry">Agregar fichaje</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat stat--green">
+          <span class="stat__label">Días trabajados</span>
+          <span class="stat__value" id="att-days">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Horas del mes</span>
+          <span class="stat__value" id="att-hours">—</span>
+        </div>
+        <div class="stat stat--amber">
+          <span class="stat__label">Llegadas tarde</span>
+          <span class="stat__value" id="att-late">—</span>
+        </div>
+        <div class="stat stat--red">
+          <span class="stat__label">Ausencias</span>
+          <span class="stat__value" id="att-absent">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <h2 id="att-title">Asistencia mensual</h2>
+            <p id="att-subtitle">—</p>
+          </div>
+          <div class="inline-list">
+            <span><span class="badge badge--in">En curso</span></span>
+            <span><span class="badge badge--late">Tarde</span></span>
+            <span><span class="badge badge--absent">Ausente</span></span>
+          </div>
+        </div>
+        <div class="calendar" id="calendar"></div>
+        <p class="empty" id="att-empty" hidden>No hay empleados activos para mostrar.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="tab-settings" hidden>
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <h2>Geocerca de la empresa</h2>
+            <p>Validá que los fichajes se hagan desde Belgrano 4766.</p>
+          </div>
+        </div>
+        <form id="geo-form">
+          <div class="form-grid form-grid--2">
+            <label class="field">
+              <span>Latitud</span>
+              <input type="text" id="geo-lat" inputmode="decimal" placeholder="-37.9833000">
+            </label>
+            <label class="field">
+              <span>Longitud</span>
+              <input type="text" id="geo-lng" inputmode="decimal" placeholder="-57.5667000">
+            </label>
+          </div>
+          <div class="form-grid form-grid--2" style="margin-top:14px">
+            <label class="field">
+              <span>Radio permitido (metros)</span>
+              <input type="number" id="geo-radius" min="30" max="5000" step="10" value="250">
+            </label>
+            <label class="field">
+              <span>Estado</span>
+              <span style="display:flex;align-items:center;gap:9px;min-height:46px">
+                <input type="checkbox" id="geo-enabled" style="width:18px;height:18px;min-height:0">
+                <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">Exigir ubicación al fichar</span>
+              </span>
+            </label>
+          </div>
+          <div class="geo-box" style="margin-top:16px">
+            <button class="btn btn--ghost" type="button" id="geo-use">Usar mi ubicación actual</button>
+            <span class="geo-status" id="geo-status">Configurá la ubicación estando en la empresa.</span>
+          </div>
+          <div class="alert" id="geo-warning" style="margin-top:18px">
+            La geocerca solo funciona si el empleado da permiso de ubicación al fichar.
+            Probala una vez desde un celular antes de avisarle al personal.
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--red" type="submit" id="geo-save">Guardar configuración</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h2>Cómo funciona</h2></div>
+        <div class="inline-list" style="display:grid;gap:10px">
+          <span><strong>Empleados:</strong> ingresan a <code>/portal</code> con su legajo y PIN de 6 números.</span>
+          <span><strong>Fichaje:</strong> entrada y salida con hora del servidor; se guarda en Cloudflare D1.</span>
+          <span><strong>Correcciones:</strong> desde Asistencia podés agregar o anular fichajes con registro de auditoría.</span>
+          <span><strong>Exportación:</strong> CSV mensual listo para Excel y el contador.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL EMPLEADO -->
+<div class="modal" id="employee-modal" role="dialog" aria-modal="true" aria-labelledby="emp-title">
+  <div class="modal__box">
+    <div class="modal__head">
+      <div>
+        <h2 id="emp-title">Nuevo empleado</h2>
+        <p>Datos personales, acceso y horario fijo.</p>
+      </div>
+      <button class="modal__close" type="button" data-close="employee" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form id="employee-form">
+      <div class="form-grid form-grid--2">
+        <label class="field">
+          <span>Legajo / usuario</span>
+          <input type="text" id="emp-legajo" maxlength="20" required>
+        </label>
+        <label class="field">
+          <span>PIN (6 números)</span>
+          <input type="text" id="emp-pin" inputmode="numeric" maxlength="6" placeholder="Solo números">
+        </label>
+        <label class="field">
+          <span>Nombre</span>
+          <input type="text" id="emp-first" required>
+        </label>
+        <label class="field">
+          <span>Apellido</span>
+          <input type="text" id="emp-last" required>
+        </label>
+        <label class="field">
+          <span>Puesto</span>
+          <input type="text" id="emp-position" placeholder="Chofer, administración…">
+        </label>
+        <label class="field">
+          <span>Teléfono (opcional)</span>
+          <input type="tel" id="emp-phone">
+        </label>
+      </div>
+
+      <div class="divider"></div>
+      <p class="eyebrow" style="margin-bottom:12px">Horario fijo</p>
+      <div class="form-grid">
+        <div class="field">
+          <span>Días</span>
+          <div id="sched-days" style="display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:4px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="1" checked> Lun</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="2" checked> Mar</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="3" checked> Mié</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="4" checked> Jue</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="5" checked> Vie</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="6"> Sáb</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" value="0"> Dom</label>
+          </div>
+        </div>
+        <div class="form-grid form-grid--3">
+          <label class="field">
+            <span>Entrada</span>
+            <input type="time" id="sched-start" value="07:00" required>
+          </label>
+          <label class="field">
+            <span>Salida</span>
+            <input type="time" id="sched-end" value="15:00" required>
+          </label>
+          <label class="field">
+            <span>Tolerancia (min)</span>
+            <input type="number" id="sched-tolerance" min="0" max="120" step="1" value="10">
+          </label>
+        </div>
+        <p class="field-note">La tolerancia define a partir de cuántos minutos se marca llegada tarde.</p>
+      </div>
+
+      <label class="field" id="emp-active-wrap" hidden style="margin-top:16px">
+        <span>Estado</span>
+        <span style="display:flex;align-items:center;gap:9px;min-height:30px">
+          <input type="checkbox" id="emp-active" checked style="width:18px;height:18px;min-height:0">
+          <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">Empleado activo</span>
+        </span>
+      </label>
+
+      <div class="modal__foot">
+        <button class="btn btn--danger" type="button" id="emp-deactivate" hidden>Dar de baja</button>
+        <span style="flex:1"></span>
+        <button class="btn btn--ghost" type="button" data-close="employee">Cancelar</button>
+        <button class="btn btn--red" type="submit" id="emp-save">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL FICHAJE MANUAL -->
+<div class="modal" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+  <div class="modal__box" style="max-width:480px">
+    <div class="modal__head">
+      <div>
+        <h2 id="entry-title">Agregar fichaje</h2>
+        <p>Quedará registrado como corrección manual.</p>
+      </div>
+      <button class="modal__close" type="button" data-close="entry" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form id="entry-form">
+      <label class="field">
+        <span>Empleado</span>
+        <select id="entry-employee" required></select>
+      </label>
+      <div class="form-grid form-grid--2" style="margin-top:14px">
+        <label class="field">
+          <span>Fecha</span>
+          <input type="date" id="entry-date" required>
+        </label>
+        <label class="field">
+          <span>Hora</span>
+          <input type="time" id="entry-time" required>
+        </label>
+      </div>
+      <div class="form-grid form-grid--2" style="margin-top:14px">
+        <label class="field">
+          <span>Tipo</span>
+          <select id="entry-type">
+            <option value="in">Entrada</option>
+            <option value="out">Salida</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Motivo (opcional)</span>
+          <input type="text" id="entry-note" placeholder="Se olvidó de fichar…">
+        </label>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" type="button" data-close="entry">Cancelar</button>
+        <button class="btn btn--red" type="submit" id="entry-save">Agregar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DÍA -->
+<div class="modal" id="day-modal" role="dialog" aria-modal="true" aria-labelledby="day-title">
+  <div class="modal__box" style="max-width:520px">
+    <div class="modal__head">
+      <div>
+        <h2 id="day-title">Detalle del día</h2>
+        <p id="day-subtitle">—</p>
+      </div>
+      <button class="modal__close" type="button" data-close="day" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="day-body"></div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" type="button" id="day-add">Agregar fichaje</button>
+      <button class="btn" type="button" data-close="day">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

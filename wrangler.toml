@@ -9,3 +9,15 @@
 name = "transportetarres"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-28"
+
+# Base de datos del control de asistencia (Cloudflare D1).
+# Descomentar y completar con el database_id real que devuelve:
+#   npx wrangler d1 create tarres-asistencia
+# También se puede configurar desde el panel:
+#   Pages → transportetarres → Settings → Functions → D1 database bindings
+#   Variable name: DB
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "tarres-asistencia"
+# database_id = "00000000-0000-0000-0000-000000000000"

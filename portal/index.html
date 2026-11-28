@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal de empleado · Transportes Tarrés</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/logo-mark.svg">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script src="/assets/js/portal.js" defer></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login" id="login-view">
+  <div class="login__card">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-mark.svg" alt="" width="34" height="34">
+      <span class="brand__text">
+        <span class="brand__name">Tarrés</span>
+        <span class="brand__sub">Transportes</span>
+      </span>
+    </a>
+    <p class="eyebrow">Portal de empleado</p>
+    <h1>Fichá tu jornada.</h1>
+    <p>Ingresá con tu legajo y tu PIN de 6 números. Queda recordado en este celular.</p>
+
+    <form id="login-form" autocomplete="on">
+      <label class="field">
+        <span>Legajo</span>
+        <input type="text" name="username" id="login-legajo" inputmode="numeric" autocomplete="username" placeholder="Ej. 0012" required>
+      </label>
+      <label class="field">
+        <span>PIN de 6 números</span>
+        <input type="password" name="password" id="login-pin" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required>
+      </label>
+      <div class="alert alert--error" id="login-error" hidden></div>
+      <button class="btn btn--red btn--block" type="submit" id="login-submit">Ingresar</button>
+    </form>
+    <p class="login__hint">¿Olvidaste tu PIN? Pedile al administrador que lo restablezca.</p>
+  </div>
+  <p class="login__foot"><a href="/">Volver al sitio de Transportes Tarrés</a></p>
+</section>
+
+<!-- APP -->
+<div id="app-view" hidden>
+  <header class="app-top">
+    <div class="app-top__inner">
+      <a class="brand" href="/">
+        <img src="/assets/img/logo-mark.svg" alt="" width="34" height="34">
+        <span class="brand__text">
+          <span class="brand__name">Tarrés</span>
+          <span class="brand__sub">Portal de empleado</span>
+        </span>
+      </a>
+      <span class="app-top__spacer"></span>
+      <div class="app-user">
+        <span id="user-name">—</span>
+        <span class="app-user__avatar" id="user-initial">T</span>
+      </div>
+      <button class="btn btn--ghost btn--sm" type="button" id="logout-btn">Salir</button>
+    </div>
+  </header>
+
+  <main class="app-wrap">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow" id="greeting">Buen día</p>
+        <h1>Tu jornada de hoy</h1>
+        <p id="today-date">—</p>
+      </div>
+    </div>
+
+    <div class="alert alert--error" id="punch-alert" hidden></div>
+
+    <section class="punch" aria-label="Fichaje">
+      <div class="punch__main">
+        <p class="punch__kicker">Hora actual</p>
+        <p class="punch__clock" id="clock">--:--</p>
+        <p class="punch__date" id="clock-date">—</p>
+        <div class="punch__state">
+          <div class="punch__state-item">
+            <small>Entrada</small>
+            <strong id="today-in">—</strong>
+          </div>
+          <div class="punch__state-item">
+            <small>Salida</small>
+            <strong id="today-out">—</strong>
+          </div>
+          <div class="punch__state-item">
+            <small>Trabajado</small>
+            <strong id="today-worked">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="punch__action">
+        <div class="punch__status" id="punch-status"><i></i><span>Sin fichajes hoy</span></div>
+        <button class="punch__btn" type="button" id="punch-btn" data-action="in">
+          <span>
+            <strong id="punch-label">Fichar entrada</strong>
+            <small id="punch-sub">Registrá tu llegada</small>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        </button>
+        <button class="btn btn--ghost btn--block" type="button" id="punch-again" hidden>Fichar otra entrada</button>
+        <p class="punch__note" id="punch-note">Tu ubicación se valida para confirmar que estás en la empresa.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <div>
+          <h2>Mi asistencia</h2>
+          <div class="history__totals" id="month-totals"></div>
+        </div>
+        <label class="field" style="min-width:170px">
+          <span>Mes</span>
+          <input type="month" id="month-input">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Entrada</th>
+              <th>Salida</th>
+              <th>Horas</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="5" class="empty">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* Cálculo de jornadas y resúmenes a partir de los fichajes. */
+
+import {
+  isValidTime,
+  localToUtc,
+  minutesBetween,
+  monthDates,
+  toLocalDate,
+  toLocalTime,
+  todayLocal,
+  weekdayOf,
+} from "./time.js";
+
+export function scheduleMap(rows) {
+  const map = {};
+  for (const row of rows || []) map[row.weekday] = row;
+  return map;
+}
+
+export function entryView(entry) {
+  return {
+    id: entry.id,
+    type: entry.type,
+    time: toLocalTime(entry.occurred_at),
+    date: entry.local_date,
+    source: entry.source,
+    note: entry.note || "",
+    distance: entry.distance_m != null ? Math.round(entry.distance_m) : null,
+    insideGeofence:
+      entry.inside_geofence == null ? null : entry.inside_geofence === 1,
+    voided: Boolean(entry.voided_at),
+    createdAt: entry.occurred_at,
+  };
+}
+
+/**
+ * Resume un día concreto.
+ * @param {string} date  YYYY-MM-DD (hora Argentina)
+ * @param {Array} entries fichajes del mes o del día
+ * @param {object|null} schedule horario del día de la semana
+ * @param {string|null} startDate fecha de alta del empleado (YYYY-MM-DD)
+ */
+export function summarizeDay(date, entries, schedule, startDate = null) {
+  const dayEntries = (entries || [])
+    .filter((e) => e.local_date === date && !e.voided_at)
+    .sort((a, b) => new Date(a.occurred_at) - new Date(b.occurred_at));
+
+  const sessions = [];
+  let open = null;
+  for (const entry of dayEntries) {
+    if (entry.type === "in") {
+      if (!open) open = entry;
+    } else if (entry.type === "out" && open) {
+      sessions.push({ in: open, out: entry });
+      open = null;
+    }
+  }
+  if (open) sessions.push({ in: open, out: null });
+
+  const today = todayLocal();
+  let workedMinutes = 0;
+  for (const session of sessions) {
+    if (session.out) {
+      workedMinutes += minutesBetween(session.in.occurred_at, session.out.occurred_at);
+    } else if (date === today) {
+      workedMinutes += minutesBetween(session.in.occurred_at, new Date().toISOString());
+    }
+  }
+
+  const firstIn = dayEntries.find((e) => e.type === "in") || null;
+  const lastOut = [...dayEntries].reverse().find((e) => e.type === "out") || null;
+
+  let lateMinutes = 0;
+  if (firstIn && schedule && isValidTime(schedule.start_time)) {
+    const scheduled = localToUtc(date, schedule.start_time);
+    const diff = Math.round(
+      (new Date(firstIn.occurred_at).getTime() - new Date(scheduled).getTime()) / 60000
+    );
+    if (diff > Number(schedule.tolerance_minutes || 0)) lateMinutes = diff;
+  }
+
+  let status;
+  if (dayEntries.length === 0) {
+    if (date > today) status = "future";
+    else if (startDate && date < startDate) status = "before";
+    else if (!schedule) status = "rest";
+    else status = "absent";
+  } else if (open) {
+    status = date === today ? "in" : "incomplete";
+  } else {
+    status = "out";
+  }
+
+  return {
+    date,
+    weekday: weekdayOf(date),
+    schedule: schedule
+      ? {
+          start: schedule.start_time,
+          end: schedule.end_time,
+          tolerance: schedule.tolerance_minutes,
+        }
+      : null,
+    firstIn: firstIn ? toLocalTime(firstIn.occurred_at) : null,
+    lastOut: lastOut ? toLocalTime(lastOut.occurred_at) : null,
+    workedMinutes,
+    lateMinutes,
+    status,
+    open: Boolean(open),
+    entries: dayEntries.map(entryView),
+  };
+}
+
+export function summarizeMonth(month, entries, schedules, startDate = null, dates = monthDates(month)) {
+  const days = dates.map((date) =>
+    summarizeDay(date, entries, schedules[weekdayOf(date)], startDate)
+  );
+  const totals = {
+    workedMinutes: 0,
+    daysWorked: 0,
+    lateCount: 0,
+    lateMinutes: 0,
+    absences: 0,
+    incomplete: 0,
+  };
+  for (const day of days) {
+    if (day.status === "future" || day.status === "rest" || day.status === "before") continue;
+    if (day.firstIn) totals.daysWorked += 1;
+    else totals.absences += 1;
+    totals.workedMinutes += day.workedMinutes;
+    if (day.lateMinutes > 0) {
+      totals.lateCount += 1;
+      totals.lateMinutes += day.lateMinutes;
+    }
+    if (day.status === "incomplete") totals.incomplete += 1;
+  }
+  return { days, totals };
+}
+
+export function entriesForRange(entries) {
+  return (entries || []).filter((e) => !e.voided_at);
+}
+
+export function monthDayKey(iso) {
+  return toLocalDate(iso);
+}
