@@ -13,14 +13,14 @@ INSERT INTO employees (legajo, first_name, last_name, position, area, phone, loc
 ('009', 'Mariano', 'García', 'Administración', 'Oficina', '2234567893', 'Mar del Plata', 1, datetime('now'), datetime('now')),
 ('010', 'Lucía', 'Ramírez', 'Chofer', 'Transporte', '2234567894', 'Mar del Plata', 1, datetime('now'), datetime('now'));
 
-INSERT INTO users (employee_id, username, password, role, failed_attempts, created_at) VALUES
-(1, '001', '123456', 'employee', 0, datetime('now')),
-(2, '002', '123456', 'employee', 0, datetime('now')),
-(3, '003', '123456', 'employee', 0, datetime('now')),
-(4, '004', '123456', 'employee', 0, datetime('now')),
-(5, '005', '123456', 'employee', 0, datetime('now')),
-(6, '006', '123456', 'employee', 0, datetime('now')),
-(7, '007', '123456', 'employee', 0, datetime('now')),
-(8, '008', '123456', 'employee', 0, datetime('now')),
-(9, '009', '123456', 'employee', 0, datetime('now')),
-(10, '010', '123456', 'employee', 0, datetime('now'));
+INSERT INTO users (employee_id, username, password, role, created_at) VALUES
+(1, '001', '123456', 'employee', datetime('now')),
+(2, '002', '123456', 'employee', datetime('now')),
+(3, '003', '123456', 'employee', datetime('now')),
+(4, '004', '123456', 'employee', datetime('now')),
+(5, '005', '123456', 'employee', datetime('now')),
+(6, '006', '123456', 'employee', datetime('now')),
+(7, '007', '123456', 'employee', datetime('now')),
+(8, '008', '123456', 'employee', datetime('now')),
+(9, '009', '123456', 'employee', datetime('now')),
+(10, '010', '123456', 'employee', datetime('now'));

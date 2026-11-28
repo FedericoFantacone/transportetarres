@@ -57,6 +57,7 @@ VALUES (NULL, '${safeUser}', '${hash}', 'admin', '${now}')
 ON CONFLICT(username) DO UPDATE SET
   password = excluded.password,
   role = 'admin';
+`;
 
 const target = resolve(process.cwd(), "admin.sql");
 writeFileSync(target, sql, "utf8");

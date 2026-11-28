@@ -809,10 +809,12 @@
     localStorage.setItem("tarres_theme", theme);
   }
 
-  el.themeToggle.addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme") || "light";
-    applyTheme(current === "dark" ? "light" : "dark");
-  });
+  if (el.themeToggle) {
+    el.themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+  }
 
   const savedTheme = localStorage.getItem("tarres_theme") || "light";
   document.documentElement.setAttribute("data-theme", savedTheme);
