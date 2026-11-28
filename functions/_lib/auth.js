@@ -34,7 +34,7 @@ export function sessionCookie(token, maxAge, secure) {
     `${COOKIE}=${token}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    secure ? "SameSite=None" : "SameSite=Lax",
     `Max-Age=${maxAge}`,
   ];
   if (secure) bits.push("Secure");
@@ -42,7 +42,7 @@ export function sessionCookie(token, maxAge, secure) {
 }
 
 export function clearSessionCookie(secure) {
-  const bits = [`${COOKIE}=`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"];
+  const bits = [`${COOKIE}=`, "Path=/", "HttpOnly", secure ? "SameSite=None" : "SameSite=Lax", "Max-Age=0"];
   if (secure) bits.push("Secure");
   return bits.join("; ");
 }
