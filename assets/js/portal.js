@@ -22,6 +22,7 @@
     legajo: $("#login-legajo"),
     pin: $("#login-pin"),
     loginError: $("#login-error"),
+    loginNotice: $("#login-notice"),
     loginSubmit: $("#login-submit"),
     userName: $("#user-name"),
     userInitial: $("#user-initial"),
@@ -379,6 +380,7 @@
   el.loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     el.loginError.hidden = true;
+    el.loginNotice.hidden = true;
     el.loginSubmit.disabled = true;
     el.loginSubmit.textContent = "Ingresando…";
     try {
@@ -386,12 +388,12 @@
         method: "POST",
         body: JSON.stringify({
           username: el.legajo.value.trim(),
-          password: el.pin.value.trim(),
+          password: el.pin.value,
         }),
       });
       state.user = result.user;
       if (result.user.role === "admin") {
-        location.href = "/admin/";
+        location.replace("/admin/");
         return;
       }
       el.loginForm.reset();
@@ -406,11 +408,8 @@
     }
   });
 
-  el.pin.addEventListener("input", () => {
-    el.pin.value = el.pin.value.replace(/\D/g, "").slice(0, 6);
-  });
   el.legajo.addEventListener("input", () => {
-    el.legajo.value = el.legajo.value.replace(/\s/g, "").slice(0, 20);
+    el.legajo.value = el.legajo.value.replace(/\s/g, "").slice(0, 40);
   });
 
   el.punchBtn.addEventListener("click", () => {
@@ -439,5 +438,11 @@
   el.monthInput.value = state.month;
   tickClock();
   setInterval(tickClock, 1000);
+
+  if (new URLSearchParams(location.search).get("expirado") === "1") {
+    el.loginNotice.textContent = "Tu sesión venció. Volvé a ingresar.";
+    el.loginNotice.hidden = false;
+  }
+
   loadSession();
 })();

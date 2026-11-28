@@ -13,9 +13,9 @@
 </head>
 <body>
 
-<!-- LOGIN -->
-<section class="login" id="login-view">
-  <div class="login__card">
+<!-- SOLO PARA SESIONES DE ADMINISTRACIÓN -->
+<section class="login" id="checking-view">
+  <div class="login__card" style="text-align:center">
     <a class="brand" href="/">
       <img src="/assets/img/logo-mark.svg" alt="" width="34" height="34">
       <span class="brand__text">
@@ -24,21 +24,9 @@
       </span>
     </a>
     <p class="eyebrow">Administración</p>
-    <h1>Panel de gestión.</h1>
-    <p>Asistencia, empleados y fichajes de Transportes Tarrés.</p>
-
-    <form id="login-form">
-      <label class="field">
-        <span>Usuario</span>
-        <input type="text" id="login-user" autocomplete="username" required>
-      </label>
-      <label class="field">
-        <span>Contraseña</span>
-        <input type="password" id="login-pass" autocomplete="current-password" required>
-      </label>
-      <div class="alert alert--error" id="login-error" hidden></div>
-      <button class="btn btn--red btn--block" type="submit" id="login-submit">Ingresar</button>
-    </form>
+    <h1>Verificando sesión…</h1>
+    <p>El acceso es por el portal de empleado. Si tu cuenta es de administración, este panel se abre solo.</p>
+    <a class="btn btn--ghost btn--block" href="/portal/" style="margin-top:20px">Ir al portal</a>
   </div>
   <p class="login__foot"><a href="/">Volver al sitio de Transportes Tarrés</a></p>
 </section>
@@ -268,7 +256,8 @@
       <div class="card">
         <div class="card__head"><h2>Cómo funciona</h2></div>
         <div class="inline-list" style="display:grid;gap:10px">
-          <span><strong>Empleados:</strong> ingresan a <code>/portal</code> con su legajo y PIN de 6 números.</span>
+          <span><strong>Acceso único:</strong> todos entran por <code>/portal</code>. Si la cuenta es de administración, se abre este panel automáticamente.</span>
+          <span><strong>Empleados:</strong> ingresan con su legajo y PIN de 6 números.</span>
           <span><strong>Fichaje:</strong> entrada y salida con hora del servidor; se guarda en Cloudflare D1.</span>
           <span><strong>Correcciones:</strong> desde Asistencia podés agregar o anular fichajes con registro de auditoría.</span>
           <span><strong>Exportación:</strong> CSV mensual listo para Excel y el contador.</span>

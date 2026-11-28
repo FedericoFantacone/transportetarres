@@ -22,13 +22,8 @@
   };
 
   const el = {
-    loginView: $("#login-view"),
+    loginView: $("#checking-view"),
     appView: $("#app-view"),
-    loginForm: $("#login-form"),
-    loginUser: $("#login-user"),
-    loginPass: $("#login-pass"),
-    loginError: $("#login-error"),
-    loginSubmit: $("#login-submit"),
     userName: $("#user-name"),
     userInitial: $("#user-initial"),
     logout: $("#logout-btn"),
@@ -217,12 +212,8 @@
 
   /* ---------- Sesión ---------- */
 
-  function showLogin() {
-    el.appView.hidden = true;
-    el.loginView.hidden = false;
-    el.loginForm.reset();
-    el.loginError.hidden = true;
-    setTimeout(() => el.loginUser.focus(), 60);
+  function goToPortal(expired = false) {
+    location.replace(expired ? "/portal/?expirado=1" : "/portal/");
   }
 
   function showApp() {
@@ -237,13 +228,13 @@
       const session = await api("/api/auth");
       state.user = session.user;
       if (session.user.role !== "admin") {
-        location.replace("/portal/");
+        goToPortal();
         return;
       }
       showApp();
       setTab("today");
     } catch {
-      showLogin();
+      goToPortal();
     }
   }
 
@@ -815,43 +806,13 @@
   function handleError(error, target, colspan) {
     if (error.status === 401) {
       state.user = null;
-      showLogin();
+      goToPortal(true);
       return;
     }
     target.innerHTML = `<tr><td colspan="${colspan}" class="empty">${escapeHtml(error.message)}</td></tr>`;
   }
 
   /* ---------- Eventos ---------- */
-
-  el.loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    el.loginError.hidden = true;
-    el.loginSubmit.disabled = true;
-    el.loginSubmit.textContent = "Ingresando…";
-    try {
-      const result = await api("/api/auth", {
-        method: "POST",
-        body: JSON.stringify({
-          username: el.loginUser.value.trim(),
-          password: el.loginPass.value,
-        }),
-      });
-      if (result.user.role !== "admin") {
-        location.href = "/portal/";
-        return;
-      }
-      state.user = result.user;
-      el.loginForm.reset();
-      showApp();
-      setTab("today");
-    } catch (error) {
-      el.loginError.textContent = error.message;
-      el.loginError.hidden = false;
-    } finally {
-      el.loginSubmit.disabled = false;
-      el.loginSubmit.textContent = "Ingresar";
-    }
-  });
 
   el.logout.addEventListener("click", async () => {
     try {
@@ -860,7 +821,7 @@
       /* nada */
     }
     state.user = null;
-    showLogin();
+    goToPortal();
   });
 
   for (const tab of el.tabs) {
