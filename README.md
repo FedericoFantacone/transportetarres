@@ -73,8 +73,6 @@ ni backend.
 │   └── video/
 │       ├── hero-wide.mp4      (1920×1080 · hero)
 │       └── road-wide.mp4      (1920×1080 · quiebre)
-├── fixmap.py
-├── fixmap2.py
 └── README.md
 ```
 
@@ -82,7 +80,7 @@ ni backend.
 
 ## Secciones
 
-1. **Hero** — video Full HD, claim, corredor BSAS-TND-MDQ y datos de la empresa.
+1. **Hero** — video Full HD, claim, corredor BSAS-MDQ y datos de la empresa.
 2. **Ticker** — servicios en movimiento continuo.
 3. **Nosotros** — historia, foto de flota y datos verificados.
 4. **Servicios** — cargas generales, completas, distribución y logística.
@@ -103,7 +101,7 @@ ni backend.
 - **Dirección:** Belgrano 4766, B7600GMR, Mar del Plata, Buenos Aires
 - **Teléfono:** +54 223 346-6022
 - **Horario:** lunes a viernes de 7:00 a 14:00
-- **Corredor:** Buenos Aires · Tandil · Mar del Plata
+- **Corredor:** Buenos Aires · Mar del Plata
 - **Facebook:** https://www.facebook.com/transportes.tarres
 - **Google:** 4,1 ★ con 48 opiniones (dato al momento del desarrollo)
 
