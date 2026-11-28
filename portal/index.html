@@ -25,22 +25,22 @@
     </a>
     <p class="eyebrow">Acceso</p>
     <h1>Entrá a tu cuenta.</h1>
-    <p>Empleados: legajo y PIN de 6 números. Administración: usuario y contraseña.</p>
+    <p>Empleados: legajo y contraseña. Administración: usuario y contraseña.</p>
 
     <form id="login-form" autocomplete="on">
       <label class="field">
         <span>Legajo o usuario</span>
-        <input type="text" name="username" id="login-legajo" autocomplete="username" placeholder="Ej. 0012 o jefe" required>
+        <input type="text" name="username" id="login-legajo" autocomplete="username" placeholder="Ej. 0012" required>
       </label>
       <label class="field">
-        <span>PIN o contraseña</span>
+        <span>Contraseña</span>
         <input type="password" name="password" id="login-pin" autocomplete="current-password" placeholder="••••••" required>
       </label>
       <div class="alert" id="login-notice" hidden></div>
       <div class="alert alert--error" id="login-error" hidden></div>
       <button class="btn btn--red btn--block" type="submit" id="login-submit">Ingresar</button>
     </form>
-    <p class="login__hint">¿Olvidaste tu PIN o contraseña? Pedile al administrador que lo restablezca.</p>
+    <p class="login__hint">¿Olvidaste tu contraseña? Pedile al administrador que la restablezca.</p>
   </div>
   <p class="login__foot"><a href="/">Volver al sitio de Transportes Tarrés</a></p>
 </section>
