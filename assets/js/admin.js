@@ -27,6 +27,7 @@
     userName: $("#user-name"),
     userInitial: $("#user-initial"),
     logout: $("#logout-btn"),
+    themeToggle: $("#theme-toggle"),
     subtitle: $("#page-subtitle"),
     tabs: $$(".tab"),
     sections: {
@@ -823,6 +824,20 @@
     state.user = null;
     goToPortal();
   });
+
+  // Dark mode toggle
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("tarres_theme", theme);
+  }
+
+  el.themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  const savedTheme = localStorage.getItem("tarres_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
 
   for (const tab of el.tabs) {
     tab.addEventListener("click", () => setTab(tab.dataset.tab));
