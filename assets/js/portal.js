@@ -166,7 +166,20 @@
     });
   }
 
-  /* ---------- Vistas ---------- */
+  // Apply saved theme on load (before login)
+  const savedTheme = localStorage.getItem("tarres_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  // Login page theme toggle
+  const loginToggle = document.getElementById("theme-toggle-login");
+  if (loginToggle) {
+    loginToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const newTheme = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", newTheme);
+      localStorage.setItem("tarres_theme", newTheme);
+    });
+  }
 
   function showLogin() {
     el.appView.hidden = true;
@@ -444,10 +457,6 @@
     const current = document.documentElement.getAttribute("data-theme") || "light";
     applyTheme(current === "dark" ? "light" : "dark");
   });
-
-  // Apply saved theme on load
-  const savedTheme = localStorage.getItem("tarres_theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
 
   /* ---------- Inicio ---------- */
 

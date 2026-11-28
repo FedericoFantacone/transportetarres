@@ -925,6 +925,17 @@
 
   /* ---------- Inicio ---------- */
 
+  // Login page theme toggle
+  const loginToggle = document.getElementById("theme-toggle-login");
+  if (loginToggle) {
+    loginToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const newTheme = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", newTheme);
+      localStorage.setItem("tarres_theme", newTheme);
+    });
+  }
+
   el.attMonth.value = state.month;
   loadSession();
 })();
