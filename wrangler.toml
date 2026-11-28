@@ -17,7 +17,7 @@ compatibility_date = "2026-11-28"
 #   Pages → transportetarres → Settings → Functions → D1 database bindings
 #   Variable name: DB
 #
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "tarres-asistencia"
-# database_id = "00000000-0000-0000-0000-000000000000"
+[[d1_databases]]
+binding = "DB"
+database_name = "tarres-asistencia"
+database_id = "54a5e969-ce00-4d29-9fbb-30d58b0145f2"
