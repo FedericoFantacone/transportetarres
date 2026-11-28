@@ -36,7 +36,6 @@
       attendance: $("#tab-attendance"),
       settings: $("#tab-settings"),
     },
-    geoAlert: $("#geo-alert"),
     statPresent: $("#stat-present"),
     statOpen: $("#stat-open"),
     statLate: $("#stat-late"),
@@ -59,14 +58,6 @@
     attSubtitle: $("#att-subtitle"),
     calendar: $("#calendar"),
     attEmpty: $("#att-empty"),
-    geoForm: $("#geo-form"),
-    geoLat: $("#geo-lat"),
-    geoLng: $("#geo-lng"),
-    geoRadius: $("#geo-radius"),
-    geoEnabled: $("#geo-enabled"),
-    geoUse: $("#geo-use"),
-    geoStatus: $("#geo-status"),
-    geoSave: $("#geo-save"),
     employeeModal: $("#employee-modal"),
     empTitle: $("#emp-title"),
     empForm: $("#employee-form"),
@@ -278,8 +269,6 @@
     el.statAbsent.textContent = data.counts.absent;
     el.todayLabel.textContent = longDate(data.date);
     el.subtitle.textContent = `Hoy · ${longDate(data.date)}`;
-
-    el.geoAlert.hidden = Boolean(data.geofence?.enabled);
 
     if (!data.employees.length) {
       el.todayBody.innerHTML =
@@ -718,79 +707,7 @@
   /* ---------- Configuración ---------- */
 
   async function loadSettings() {
-    try {
-      const data = await api("/api/admin/settings");
-      el.geoLat.value = data.geofence.lat ?? "";
-      el.geoLng.value = data.geofence.lng ?? "";
-      el.geoRadius.value = data.geofence.radius ?? 250;
-      el.geoEnabled.checked = Boolean(data.geofence.enabled);
-      updateGeoStatus(data.geofence);
-    } catch (error) {
-      toast(error.message, "error");
-    }
-  }
-
-  function updateGeoStatus(geofence) {
-    if (geofence.enabled) {
-      el.geoStatus.innerHTML = `<strong>Activa.</strong> Radio de ${geofence.radius} m alrededor de la empresa.`;
-    } else if (geofence.lat != null && geofence.lng != null) {
-      el.geoStatus.innerHTML = "<strong>Configurada, pero desactivada.</strong>";
-    } else {
-      el.geoStatus.textContent = "Configurá la ubicación estando en la empresa.";
-    }
-  }
-
-  function useCurrentLocation() {
-    if (!navigator.geolocation) {
-      toast("Tu navegador no permite obtener la ubicación.", "error");
-      return;
-    }
-    el.geoUse.disabled = true;
-    el.geoUse.textContent = "Ubicando…";
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        el.geoLat.value = position.coords.latitude.toFixed(7);
-        el.geoLng.value = position.coords.longitude.toFixed(7);
-        el.geoStatus.innerHTML = `<strong>Ubicación tomada.</strong> Precisión ±${Math.round(position.coords.accuracy)} m. Guardá para aplicar.`;
-        el.geoUse.disabled = false;
-        el.geoUse.textContent = "Usar mi ubicación actual";
-      },
-      () => {
-        toast("No pudimos obtener tu ubicación. Probá de nuevo.", "error");
-        el.geoUse.disabled = false;
-        el.geoUse.textContent = "Usar mi ubicación actual";
-      },
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-    );
-  }
-
-  async function saveSettings(event) {
-    event.preventDefault();
-    const payload = {
-      enabled: el.geoEnabled.checked,
-      lat: Number(el.geoLat.value),
-      lng: Number(el.geoLng.value),
-      radius: Number(el.geoRadius.value),
-    };
-    if (payload.enabled && (!Number.isFinite(payload.lat) || !Number.isFinite(payload.lng))) {
-      toast("Cargá la latitud y la longitud antes de activar la geocerca.", "error");
-      return;
-    }
-    el.geoSave.disabled = true;
-    el.geoSave.textContent = "Guardando…";
-    try {
-      await api("/api/admin/settings", {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      toast("Configuración guardada");
-      await loadSettings();
-    } catch (error) {
-      toast(error.message, "error");
-    } finally {
-      el.geoSave.disabled = false;
-      el.geoSave.textContent = "Guardar configuración";
-    }
+    // Geocerca desactivada por ahora; no se carga nada.
   }
 
   /* ---------- Auxiliares ---------- */
@@ -824,20 +741,6 @@
     state.user = null;
     goToPortal();
   });
-
-  // Dark mode toggle
-  function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("tarres_theme", theme);
-  }
-
-  el.themeToggle.addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme") || "light";
-    applyTheme(current === "dark" ? "light" : "dark");
-  });
-
-  const savedTheme = localStorage.getItem("tarres_theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
 
   for (const tab of el.tabs) {
     tab.addEventListener("click", () => setTab(tab.dataset.tab));
@@ -894,8 +797,20 @@
   });
 
   el.entryForm.addEventListener("submit", saveEntry);
-  el.geoForm.addEventListener("submit", saveSettings);
-  el.geoUse.addEventListener("click", useCurrentLocation);
+
+  // Dark mode toggle
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("tarres_theme", theme);
+  }
+
+  el.themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  const savedTheme = localStorage.getItem("tarres_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
 
   el.todayBody.addEventListener("click", (event) => {
     const button = event.target.closest("[data-view-employee]");

@@ -137,34 +137,7 @@
     return "Buenas noches";
   }
 
-  function getPosition() {
-    return new Promise((resolve, reject) => {
-      if (!navigator.geolocation) {
-        reject(new Error("Tu navegador no permite obtener la ubicación."));
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (position) =>
-          resolve({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            accuracy: Math.round(position.coords.accuracy),
-          }),
-        (error) => {
-          if (error.code === 1) {
-            reject(
-              new Error(
-                "Necesitamos permiso de ubicación para fichar. Habilitalo en el navegador y volvé a intentar."
-              )
-            );
-          } else {
-            reject(new Error("No pudimos obtener tu ubicación. Salí a un lugar abierto y probá de nuevo."));
-          }
-        },
-        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-      );
-    });
-  }
+  /* ---------- Vistas ---------- */
 
   // Apply saved theme on load (before login)
   const savedTheme = localStorage.getItem("tarres_theme") || "light";
@@ -210,9 +183,7 @@
       el.punchBtn.classList.add("punch__btn--out");
       status.className = "punch__status";
       status.querySelector("span").textContent = `En la empresa desde las ${today.firstIn}`;
-      el.punchNote.textContent = state.data.geofence?.enabled
-        ? "Validamos tu ubicación al fichar. El registro se guarda al instante."
-        : "El registro se guarda al instante.";
+      el.punchNote.textContent = "El registro se guarda al instante.";
     } else if (today.firstIn) {
       el.punchBtn.dataset.action = "in";
       label.textContent = "Jornada completa";
@@ -229,9 +200,7 @@
       el.punchSub.textContent = "Registrá tu llegada";
       status.className = "punch__status punch__status--out";
       status.querySelector("span").textContent = "Sin fichajes hoy";
-      el.punchNote.textContent = state.data.geofence?.enabled
-        ? "Tu ubicación se valida para confirmar que estás en la empresa."
-        : "El registro se guarda al instante.";
+      el.punchNote.textContent = "El registro se guarda al instante.";
     }
 
     if (today.lateMinutes > 0) {
@@ -346,15 +315,10 @@
     };
 
     try {
-      let coords = {};
-      if (state.data?.geofence?.enabled) {
-        setLabel("Ubicando…");
-        coords = await getPosition();
-      }
       setLabel("Registrando…");
       const result = await api("/api/time", {
         method: "POST",
-        body: JSON.stringify({ action, ...coords }),
+        body: JSON.stringify({ action }),
       });
       toast(
         action === "in"

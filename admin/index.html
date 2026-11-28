@@ -72,11 +72,6 @@
 
     <!-- HOY -->
     <section id="tab-today">
-      <div class="alert" id="geo-alert" hidden>
-        <span>La geocerca está desactivada. Los empleados pueden fichar desde cualquier lugar.
-        <a href="#" data-go-tab="settings" style="text-decoration:underline">Configurarla</a>.</span>
-      </div>
-
       <div class="stats">
         <div class="stat stat--green">
           <span class="stat__label">Presentes</span>
@@ -211,51 +206,6 @@
 
     <!-- CONFIGURACIÓN -->
     <section id="tab-settings" hidden>
-      <div class="card">
-        <div class="card__head">
-          <div>
-            <h2>Geocerca de la empresa</h2>
-            <p>Validá que los fichajes se hagan desde Belgrano 4766.</p>
-          </div>
-        </div>
-        <form id="geo-form">
-          <div class="form-grid form-grid--2">
-            <label class="field">
-              <span>Latitud</span>
-              <input type="text" id="geo-lat" inputmode="decimal" placeholder="-37.9833000">
-            </label>
-            <label class="field">
-              <span>Longitud</span>
-              <input type="text" id="geo-lng" inputmode="decimal" placeholder="-57.5667000">
-            </label>
-          </div>
-          <div class="form-grid form-grid--2" style="margin-top:14px">
-            <label class="field">
-              <span>Radio permitido (metros)</span>
-              <input type="number" id="geo-radius" min="30" max="5000" step="10" value="250">
-            </label>
-            <label class="field">
-              <span>Estado</span>
-              <span style="display:flex;align-items:center;gap:9px;min-height:46px">
-                <input type="checkbox" id="geo-enabled" style="width:18px;height:18px;min-height:0">
-                <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">Exigir ubicación al fichar</span>
-              </span>
-            </label>
-          </div>
-          <div class="geo-box" style="margin-top:16px">
-            <button class="btn btn--ghost" type="button" id="geo-use">Usar mi ubicación actual</button>
-            <span class="geo-status" id="geo-status">Configurá la ubicación estando en la empresa.</span>
-          </div>
-          <div class="alert" id="geo-warning" style="margin-top:18px">
-            La geocerca solo funciona si el empleado da permiso de ubicación al fichar.
-            Probala una vez desde un celular antes de avisarle al personal.
-          </div>
-          <div class="form-actions">
-            <button class="btn btn--red" type="submit" id="geo-save">Guardar configuración</button>
-          </div>
-        </form>
-      </div>
-
       <div class="card">
         <div class="card__head"><h2>Cómo funciona</h2></div>
         <div class="inline-list" style="display:grid;gap:10px">
