@@ -51,7 +51,7 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 100px; }
 body {
   margin: 0;
   background: var(--paper);
@@ -350,8 +350,8 @@ body.menu-open { overflow: hidden; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
-  min-height: min(calc(100svh - var(--head-h)), 880px);
-  height: min(calc(100svh - var(--head-h)), 880px);
+  min-height: min(100svh, 880px);
+  height: min(100svh, 880px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -377,7 +377,7 @@ body.menu-open { overflow: hidden; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(14, 12, 9, .42) 0%, rgba(14, 12, 9, .06) 26%, rgba(14, 12, 9, .18) 55%, rgba(14, 12, 9, .78) 100%),
+    linear-gradient(180deg, rgba(14, 12, 9, .72) 0%, rgba(14, 12, 9, .16) 20%, rgba(14, 12, 9, .18) 55%, rgba(14, 12, 9, .78) 100%),
     linear-gradient(90deg, rgba(14, 12, 9, .55) 0%, rgba(14, 12, 9, 0) 62%);
 }
 .hero__inner {
@@ -1160,6 +1160,39 @@ body.menu-open { overflow: hidden; }
 .js .reveal.is-in { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
+/* Header integrado al video del hero (desktop y tablet) */
+@media (min-width: 761px) {
+  .site-head {
+    position: fixed;
+    inset: 0 0 auto;
+    background: transparent;
+    border-bottom-color: transparent;
+    transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .site-head:not(.is-scrolled) .topbar {
+    background: rgba(23, 21, 15, .38);
+    border-bottom-color: rgba(247, 243, 236, .14);
+    color: rgba(247, 243, 236, .78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .site-head:not(.is-scrolled) .topbar__hours,
+  .site-head:not(.is-scrolled) .topbar__right > span { color: rgba(247, 243, 236, .6); }
+  .site-head:not(.is-scrolled) .topbar__right a { color: var(--paper); }
+  .site-head:not(.is-scrolled) .topbar__fb svg { fill: var(--paper); }
+  .site-head:not(.is-scrolled) .brand__name { color: var(--paper); }
+  .site-head:not(.is-scrolled) .brand__sub { color: rgba(247, 243, 236, .65); }
+  .site-head:not(.is-scrolled) .nav__link { color: rgba(247, 243, 236, .92); }
+  .site-head:not(.is-scrolled) .menu-toggle { border-color: rgba(247, 243, 236, .4); }
+  .site-head:not(.is-scrolled) .menu-toggle span { background: var(--paper); }
+  .site-head.is-scrolled {
+    background: var(--paper);
+    border-bottom-color: var(--line-2);
+    box-shadow: 0 10px 30px rgba(23, 21, 15, .07);
+  }
+  .video-toggle { top: 108px; }
+}
+
 @media (max-width: 1080px) {
   .nav { display: none; }
   .menu-toggle { display: block; }
@@ -1175,6 +1208,7 @@ body.menu-open { overflow: hidden; }
 
 @media (max-width: 760px) {
   :root { --head-h: 96px; }
+  html { scroll-padding-top: 68px; }
   .topbar { display: none; }
   .header__inner { height: 52px; }
   .brand__mark { width: 28px; height: 28px; }
