@@ -66,7 +66,7 @@ Después, en el panel de Cloudflare:
 
 ```
 employees ─┬─ users            (rol admin | employee, PIN hasheado)
-           └─ time_entries   (append-only: in | out + ubicación + IP hasheada)
+           └─ time_entries   (append-only: in | out + hora de registro)
 ```
 
 ### API (misma que antes)
