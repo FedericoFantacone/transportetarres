@@ -63,7 +63,7 @@ export async function onRequestPost(context) {
   }
 
   await context.env.DB.prepare(
-    "UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?"
+    "UPDATE users SET last_login_at = ? WHERE id = ?"
   )
     .bind(new Date().toISOString(), user.id)
     .run();

@@ -52,14 +52,11 @@ const now = new Date().toISOString();
 
 const sql = `-- Generado por scripts/crear-admin.mjs
 -- Aplicar con: npx wrangler d1 execute tarres-asistencia --remote --file=admin.sql
-INSERT INTO users (employee_id, username, password, role, failed_attempts, created_at)
-VALUES (NULL, '${safeUser}', '${hash}', 'admin', 0, '${now}')
+INSERT INTO users (employee_id, username, password, role, created_at)
+VALUES (NULL, '${safeUser}', '${hash}', 'admin', '${now}')
 ON CONFLICT(username) DO UPDATE SET
   password = excluded.password,
-  role = 'admin',
-  failed_attempts = 0,
-  locked_until = NULL;
-`;
+  role = 'admin';
 
 const target = resolve(process.cwd(), "admin.sql");
 writeFileSync(target, sql, "utf8");

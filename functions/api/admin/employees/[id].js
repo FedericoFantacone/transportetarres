@@ -82,7 +82,7 @@ export async function onRequestPatch(context) {
 
   if (pin) {
     await context.env.DB.prepare(
-      "UPDATE users SET password = ?, failed_attempts = 0, locked_until = NULL WHERE employee_id = ?"
+      "UPDATE users SET password = ? WHERE employee_id = ?"
     )
       .bind(pin, id)
       .run();
