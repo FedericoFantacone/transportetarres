@@ -21,13 +21,14 @@ async function loadEmployee(db, id) {
     .bind(id)
     .all();
   const user = await db
-    .prepare("SELECT username, last_login_at FROM users WHERE employee_id = ?")
+    .prepare("SELECT username, last_login_at, password FROM users WHERE employee_id = ?")
     .bind(id)
     .first();
   return {
     employee,
     schedule: scheduleFromRows(scheduleRows),
     lastLoginAt: user?.last_login_at || null,
+    password: user?.password || null,
   };
 }
 
@@ -43,6 +44,7 @@ export async function onRequestGet(context) {
   return json({
     employee: employeeView(data.employee, data.schedule, {
       lastLoginAt: data.lastLoginAt,
+      password: data.password,
     }),
   });
 }
@@ -62,7 +64,7 @@ export async function onRequestPatch(context) {
   const body = await readJson(context.request);
   const parsed = validateEmployeeInput(body);
   if (parsed.error) return apiError(400, parsed.error);
-  const { firstName, lastName, position, area, phone, pin } = parsed.value;
+  const { firstName, lastName, position, area, phone, pin, location } = parsed.value;
 
   if (pin && !/^\d{6}$/.test(pin)) {
     return apiError(400, "El PIN tiene que ser de 6 números.");
@@ -73,11 +75,11 @@ export async function onRequestPatch(context) {
 
   await context.env.DB.prepare(
     `UPDATE employees
-        SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?,
+        SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
             active = ?, updated_at = ?
       WHERE id = ?`
   )
-    .bind(firstName, lastName, position, area, phone, active, now, id)
+    .bind(firstName, lastName, position, area, phone, location, active, now, id)
     .run();
 
   if (pin) {
@@ -116,6 +118,7 @@ export async function onRequestPatch(context) {
   return json({
     employee: employeeView(data.employee, data.schedule, {
       lastLoginAt: data.lastLoginAt,
+      password: data.password,
     }),
   });
 }

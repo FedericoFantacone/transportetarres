@@ -137,8 +137,10 @@
             <thead>
               <tr>
                 <th>Empleado</th>
-                <th>Horario</th>
+                <th>Puesto</th>
+                <th>Ubicación</th>
                 <th>Usuario</th>
+                <th>PIN</th>
                 <th>Último ingreso</th>
                 <th>Estado</th>
                 <th></th>
@@ -253,6 +255,14 @@
         <label class="field">
           <span>Puesto</span>
           <input type="text" id="emp-position" placeholder="Chofer, administración…">
+        </label>
+        <label class="field">
+          <span>Ubicación (BsAs / MDQ)</span>
+          <select id="emp-location">
+            <option value="">Sin especificar</option>
+            <option value="Buenos Aires">Buenos Aires</option>
+            <option value="Mar del Plata">Mar del Plata</option>
+          </select>
         </label>
         <label class="field">
           <span>Teléfono (opcional)</span>

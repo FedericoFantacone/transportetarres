@@ -23,7 +23,7 @@ export async function onRequestGet(context) {
     "SELECT * FROM schedules ORDER BY weekday"
   ).all();
   const { results: logins } = await context.env.DB.prepare(
-    "SELECT employee_id, last_login_at, username FROM users WHERE role = 'employee'"
+    "SELECT employee_id, last_login_at, username, password FROM users WHERE role = 'employee'"
   ).all();
 
   const byEmployee = {};
@@ -39,6 +39,7 @@ export async function onRequestGet(context) {
     employees: (employees || []).map((employee) =>
       employeeView(employee, scheduleFromRows(byEmployee[employee.id]), {
         lastLoginAt: loginByEmployee[employee.id]?.last_login_at || null,
+        password: loginByEmployee[employee.id]?.password || null,
       })
     ),
   });
@@ -54,7 +55,7 @@ export async function onRequestPost(context) {
   const body = await readJson(context.request);
   const parsed = validateEmployeeInput(body, { requirePin: true });
   if (parsed.error) return apiError(400, parsed.error);
-  const { legajo, firstName, lastName, position, area, phone, pin } = parsed.value;
+  const { legajo, firstName, lastName, position, area, phone, pin, location } = parsed.value;
 
   const exists = await context.env.DB.prepare(
     "SELECT id FROM users WHERE username = ? COLLATE NOCASE"
@@ -68,10 +69,10 @@ export async function onRequestPost(context) {
 
   const inserted = await context.env.DB.prepare(
     `INSERT INTO employees
-       (legajo, first_name, last_name, position, area, phone, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`
+       (legajo, first_name, last_name, position, area, phone, location, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
   )
-    .bind(legajo, firstName, lastName, position, area, phone, now, now)
+    .bind(legajo, firstName, lastName, position, area, phone, location, now, now)
     .run();
 
   const employeeId = inserted.meta?.last_row_id;

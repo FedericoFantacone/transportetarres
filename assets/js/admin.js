@@ -66,6 +66,7 @@
     empFirst: $("#emp-first"),
     empLast: $("#emp-last"),
     empPosition: $("#emp-position"),
+    empLocation: $("#emp-location"),
     empPhone: $("#emp-phone"),
     schedDays: $("#sched-days"),
     schedStart: $("#sched-start"),
@@ -343,11 +344,13 @@
           <td>
             <div class="table__name">
               <strong>${escapeHtml(employee.name)}</strong>
-              <small>Legajo ${escapeHtml(employee.legajo)}${employee.position ? ` · ${escapeHtml(employee.position)}` : ""}</small>
+              <small>Legajo ${escapeHtml(employee.legajo)}</small>
             </div>
           </td>
-          <td class="num">${scheduleLabel(employee.schedule)}</td>
+          <td class="num">${escapeHtml(employee.position || "—")}</td>
+          <td class="num">${escapeHtml(employee.location || "—")}</td>
           <td class="num">${escapeHtml(employee.username || employee.legajo)}</td>
+          <td class="num">${escapeHtml(employee.password || "—")}</td>
           <td class="num">${employee.lastLoginAt ? formatMoment(employee.lastLoginAt) : "Nunca"}</td>
           <td>${employee.active ? '<span class="badge badge--in">Activo</span>' : '<span class="badge badge--absent">Baja</span>'}</td>
           <td>
@@ -434,10 +437,11 @@
       el.empLegajo.value = employee.legajo;
       el.empLegajo.disabled = true;
       el.empPin.value = "";
-      el.empPin.placeholder = "Dejalo vacío para no cambiarlo";
+      el.empPin.placeholder = employee.password ? `Actual: ${employee.password} (dejalo vacío para no cambiarlo)` : "Dejalo vacío para no cambiarlo";
       el.empFirst.value = employee.firstName;
       el.empLast.value = employee.lastName;
       el.empPosition.value = employee.position || "";
+      el.empLocation.value = employee.location || "";
       el.empPhone.value = employee.phone || "";
       el.empActiveWrap.hidden = false;
       el.empActive.checked = employee.active;
@@ -457,6 +461,7 @@
       firstName: el.empFirst.value.trim(),
       lastName: el.empLast.value.trim(),
       position: el.empPosition.value.trim(),
+      location: el.empLocation.value.trim(),
       phone: el.empPhone.value.trim(),
       schedule: getScheduleForm(),
     };
@@ -634,7 +639,7 @@
           <div class="inline-list" style="justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-2)">
             <span>
               <strong>${entry.type === "in" ? "Entrada" : "Salida"} ${entry.time}</strong>
-              <span style="display:block;font-size:11px">${source}${entry.distance != null ? ` · ${entry.distance} m` : ""}</span>
+              <span style="display:block;font-size:11px">${source}</span>
               ${note}
             </span>
             ${

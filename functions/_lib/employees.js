@@ -40,6 +40,7 @@ export function employeeView(employee, schedule, extra = {}) {
     name: `${employee.last_name}, ${employee.first_name}`,
     position: employee.position,
     area: employee.area,
+    location: employee.location || "",
     phone: employee.phone,
     active: employee.active === 1,
     username: employee.legajo,
@@ -56,6 +57,7 @@ export function validateEmployeeInput(body, { requirePin = false } = {}) {
   const area = String(body?.area || "").trim();
   const phone = String(body?.phone || "").trim();
   const pin = String(body?.pin || "").trim();
+  const location = String(body?.location || "").trim();
 
   if (!legajo || legajo.length > 20 || !/^[A-Za-z0-9._-]+$/.test(legajo)) {
     return { error: "El legajo debe tener entre 1 y 20 caracteres (letras, números, punto, guion o guion bajo)." };
@@ -65,7 +67,7 @@ export function validateEmployeeInput(body, { requirePin = false } = {}) {
     return { error: "El PIN tiene que ser de 6 números." };
   }
   return {
-    value: { legajo, firstName, lastName, position, area, phone, pin },
+    value: { legajo, firstName, lastName, position, area, phone, pin, location },
   };
 }
 

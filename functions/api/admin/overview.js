@@ -1,6 +1,5 @@
 import { apiError, json, requireDb } from "../../_lib/http.js";
 import { requireUser } from "../../_lib/auth.js";
-import { geofenceFromSettings, getSettings } from "../../_lib/geo.js";
 import { todayLocal, weekdayOf, toLocalDate, toLocalTime } from "../../_lib/time.js";
 import { summarizeDay } from "../../_lib/attendance.js";
 
@@ -83,13 +82,10 @@ export async function onRequestGet(context) {
     absent: list.filter((e) => e.status === "absent").length,
   };
 
-  const settings = await getSettings(context.env);
-
   return json({
     date: today,
     counts,
     employees: list,
-    geofence: geofenceFromSettings(settings),
   });
 }
 
