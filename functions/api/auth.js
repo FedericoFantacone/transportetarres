@@ -53,22 +53,12 @@ export async function onRequestPost(context) {
   const generic = "Usuario o contraseña incorrectos.";
   if (!user) return apiError(401, generic);
 
-  if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
-    return apiError(429, "Demasiados intentos. Probá de nuevo en 15 minutos.");
-  }
   if (user.role === "employee" && user.employee_active === 0) {
     return apiError(403, "Tu usuario está desactivado. Hablá con el administrador.");
   }
 
-  const valid = await verifyPassword(password, user.password_hash);
+  const valid = await verifyPassword(password, user.password);
   if (!valid) {
-    const attempts = Number(user.failed_attempts || 0) + 1;
-    const lock = attempts >= 5 ? new Date(Date.now() + 15 * 60000).toISOString() : null;
-    await context.env.DB.prepare(
-      "UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?"
-    )
-      .bind(lock ? 0 : attempts, lock, user.id)
-      .run();
     return apiError(401, generic);
   }
 

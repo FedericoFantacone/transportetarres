@@ -1,5 +1,5 @@
 import { apiError, json, readJson, requireDb, sameOrigin } from "../../_lib/http.js";
-import { audit, hashPassword, requireUser } from "../../_lib/auth.js";
+import { audit, requireUser } from "../../_lib/auth.js";
 import { todayLocal } from "../../_lib/time.js";
 import {
   DEFAULT_SCHEDULE,
@@ -78,10 +78,10 @@ export async function onRequestPost(context) {
   if (!employeeId) return apiError(500, "No se pudo crear el empleado.");
 
   await context.env.DB.prepare(
-    `INSERT INTO users (employee_id, username, password_hash, role, created_at)
+    `INSERT INTO users (employee_id, username, password, role, created_at)
      VALUES (?, ?, ?, 'employee', ?)`
   )
-    .bind(employeeId, legajo, await hashPassword(pin), now)
+    .bind(employeeId, legajo, pin, now)
     .run();
 
   await insertSchedules(context.env.DB, employeeId, schedule);

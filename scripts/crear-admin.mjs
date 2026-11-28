@@ -30,9 +30,8 @@ function b64url(buffer) {
 }
 
 function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = pbkdf2Sync(password, salt, ITERATIONS, KEY_LENGTH, "sha256");
-  return `pbkdf2$${ITERATIONS}$${b64url(salt)}$${b64url(hash)}`;
+  // Ya no usamos hash; guardamos el password en texto plano.
+  return String(password).replace(/'/g, "''");
 }
 
 const [username, password] = process.argv.slice(2);
@@ -42,8 +41,8 @@ if (!username || !password) {
   process.exit(1);
 }
 
-if (password.length < 12) {
-  console.error("La contraseña del administrador debe tener al menos 12 caracteres.");
+if (password.length < 6) {
+  console.error("La contraseña debe tener al menos 6 caracteres.");
   process.exit(1);
 }
 
@@ -53,10 +52,10 @@ const now = new Date().toISOString();
 
 const sql = `-- Generado por scripts/crear-admin.mjs
 -- Aplicar con: npx wrangler d1 execute tarres-asistencia --remote --file=admin.sql
-INSERT INTO users (employee_id, username, password_hash, role, failed_attempts, created_at)
+INSERT INTO users (employee_id, username, password, role, failed_attempts, created_at)
 VALUES (NULL, '${safeUser}', '${hash}', 'admin', 0, '${now}')
 ON CONFLICT(username) DO UPDATE SET
-  password_hash = excluded.password_hash,
+  password = excluded.password,
   role = 'admin',
   failed_attempts = 0,
   locked_until = NULL;

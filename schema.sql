@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   employee_id INTEGER REFERENCES employees(id) ON DELETE SET NULL,
   username TEXT NOT NULL COLLATE NOCASE UNIQUE,
-  password_hash TEXT NOT NULL,
+  password TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('admin', 'employee')),
   failed_attempts INTEGER NOT NULL DEFAULT 0,
   locked_until TEXT,

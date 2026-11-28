@@ -1,9 +1,7 @@
-/* Autenticación: hash de contraseñas, sesiones y cookies. */
+/* Autenticación: texto plano (sin hash) y sesiones con cookies. */
 
 import {
   apiError,
-  b64url,
-  fromB64url,
   hashIp,
   isoNow,
   randomToken,
@@ -11,48 +9,14 @@ import {
 } from "./http.js";
 
 const COOKIE = "tarres_session";
-const PBKDF2_ITERATIONS = 120000;
-
-async function pbkdf2(password, salt, iterations) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
-    key,
-    256
-  );
-  return new Uint8Array(bits);
-}
 
 export async function hashPassword(password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const hash = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
-  return `pbkdf2$${PBKDF2_ITERATIONS}$${b64url(salt)}$${b64url(hash)}`;
-}
-
-function timingSafeEqual(a, b) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
+  // Ya no usamos hash; guardamos el password en texto plano.
+  return String(password);
 }
 
 export async function verifyPassword(password, stored) {
-  try {
-    const [alg, iter, salt, hash] = String(stored).split("$");
-    if (alg !== "pbkdf2") return false;
-    const rounds = Number(iter);
-    if (!rounds || rounds < 10000) return false;
-    const derived = await pbkdf2(password, fromB64url(salt), rounds);
-    return timingSafeEqual(derived, fromB64url(hash));
-  } catch {
-    return false;
-  }
+  return String(password) === String(stored);
 }
 
 function parseCookie(request, name) {

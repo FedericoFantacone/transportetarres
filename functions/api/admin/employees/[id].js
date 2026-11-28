@@ -1,5 +1,5 @@
 import { apiError, json, readJson, requireDb, sameOrigin } from "../../../_lib/http.js";
-import { audit, hashPassword, requireUser } from "../../../_lib/auth.js";
+import { audit, requireUser } from "../../../_lib/auth.js";
 import {
   employeeView,
   insertSchedules,
@@ -82,9 +82,9 @@ export async function onRequestPatch(context) {
 
   if (pin) {
     await context.env.DB.prepare(
-      "UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL WHERE employee_id = ?"
+      "UPDATE users SET password = ?, failed_attempts = 0, locked_until = NULL WHERE employee_id = ?"
     )
-      .bind(await hashPassword(pin), id)
+      .bind(pin, id)
       .run();
     await context.env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE employee_id = ?)")
       .bind(id)
