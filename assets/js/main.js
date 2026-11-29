@@ -223,7 +223,7 @@ const WA_NUMBER = "5492233466022";
         formData.append("_template", "table");
         formData.append("_captcha", "false");
 
-        const response = await fetch("https://formsubmit.co/ajax/9e0e8483168b876465e51969437f5d11", {
+        const response = await fetch("https://formsubmit.co/ajax/federicofantacone1@gmail.com", {
           method: "POST",
           headers: { Accept: "application/json" },
           body: formData,
