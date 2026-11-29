@@ -205,7 +205,7 @@
     if (today.open) {
       el.punchBtn.dataset.action = "out";
       label.textContent = "Fichar salida";
-      el.punchSub.textContent = `Entraste a las ${today.firstIn}`;
+      el.punchSub.textContent = "Registrá tu salida";
       el.punchBtn.classList.add("punch__btn--out");
       status.className = "punch__status";
       status.querySelector("span").textContent = `En la empresa desde las ${today.firstIn}`;
