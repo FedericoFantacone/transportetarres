@@ -491,27 +491,6 @@ body.menu-open { overflow: hidden; }
 @keyframes routeDot { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
 .route-card__meta { font-size: 10px; letter-spacing: .06em; color: rgba(255, 253, 249, .55); }
 
-/* En escritorio, la tarjeta del corredor va arriba a la derecha para no tapar el camión. */
-@media (min-width: 1081px) {
-  .route-card {
-    position: absolute;
-    top: 158px;
-    right: max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad)));
-    z-index: 3;
-    width: 320px;
-    padding: 18px 20px;
-  }
-  .route-card__route { margin: 14px 0 12px; }
-}
-
-@media (max-width: 1080px) {
-  .route-card {
-    width: calc(100% - 2 * var(--pad));
-    max-width: 420px;
-    margin: 26px auto 0;
-  }
-}
-
 .hero__bottom {
   position: relative;
   z-index: 2;
