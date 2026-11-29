@@ -588,7 +588,9 @@ h1, h2, h3, p { margin: 0; }
 }
 
 :root[data-theme="dark"] .punch__btn--out {
-  background: var(--ink);
+  background: #2e2e2e;
+  color: #e6e6e6;
+  border: 1px solid #444;
 }
 
 @media (prefers-reduced-motion: reduce) {
