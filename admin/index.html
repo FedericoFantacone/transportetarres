@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#f7f3ec">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/logo-mark.svg">
-<link rel="stylesheet" href="/assets/css/app.css">
-<script src="/assets/js/admin.js" defer></script>
+<link rel="stylesheet" href="/assets/css/app.css?v=20261128a">
+<script src="/assets/js/theme.js?v=20261128a"></script>
+<script src="/assets/js/admin.js?v=20261128a" defer></script>
 </head>
 <body>
 
@@ -43,8 +44,9 @@
         </span>
       </a>
       <span class="app-top__spacer"></span>
-      <button class="btn btn--ghost btn--sm theme-toggle" type="button" id="theme-toggle" aria-label="Cambiar tema">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <button class="btn btn--ghost btn--sm theme-toggle" type="button" id="theme-toggle" aria-label="Cambiar tema" aria-pressed="false">
+        <svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
       </button>
       <div class="app-user">
         <span id="user-name">—</span>
@@ -72,6 +74,11 @@
 
     <!-- HOY -->
     <section id="tab-today">
+      <div class="alert" id="geo-alert" hidden>
+        <span>La geocerca está desactivada. Los empleados pueden fichar desde cualquier lugar.
+        <a href="#" data-go-tab="settings" style="text-decoration:underline">Configurarla</a>.</span>
+      </div>
+
       <div class="stats">
         <div class="stat stat--green">
           <span class="stat__label">Presentes</span>
@@ -208,6 +215,51 @@
 
     <!-- CONFIGURACIÓN -->
     <section id="tab-settings" hidden>
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <h2>Geocerca de la empresa</h2>
+            <p>Validá que los fichajes se hagan desde la empresa.</p>
+          </div>
+        </div>
+        <form id="geo-form">
+          <div class="form-grid form-grid--2">
+            <label class="field">
+              <span>Latitud</span>
+              <input type="text" id="geo-lat" inputmode="decimal" placeholder="-37.9833000">
+            </label>
+            <label class="field">
+              <span>Longitud</span>
+              <input type="text" id="geo-lng" inputmode="decimal" placeholder="-57.5667000">
+            </label>
+          </div>
+          <div class="form-grid form-grid--2" style="margin-top:14px">
+            <label class="field">
+              <span>Radio permitido (metros)</span>
+              <input type="number" id="geo-radius" min="30" max="5000" step="10" value="250">
+            </label>
+            <label class="field">
+              <span>Estado</span>
+              <span style="display:flex;align-items:center;gap:9px;min-height:46px">
+                <input type="checkbox" id="geo-enabled" style="width:18px;height:18px;min-height:0">
+                <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">Exigir ubicación al fichar</span>
+              </span>
+            </label>
+          </div>
+          <div class="geo-box" style="margin-top:16px">
+            <button class="btn btn--ghost" type="button" id="geo-use">Usar mi ubicación actual</button>
+            <span class="geo-status" id="geo-status">Configurá la ubicación estando en la empresa.</span>
+          </div>
+          <div class="alert" id="geo-warning" style="margin-top:18px">
+            La geocerca solo funciona si el empleado da permiso de ubicación al fichar.
+            Probala una vez desde un celular antes de avisarle al personal.
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--red" type="submit" id="geo-save">Guardar configuración</button>
+          </div>
+        </form>
+      </div>
+
       <div class="card">
         <div class="card__head"><h2>Cómo funciona</h2></div>
         <div class="inline-list" style="display:grid;gap:10px">

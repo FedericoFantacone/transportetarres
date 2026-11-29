@@ -1,11 +1,14 @@
 import {
+  clientIp,
   apiError,
   json,
   readJson,
   requireDb,
   sameOrigin,
+  sha256,
 } from "../_lib/http.js";
 import { requireUser } from "../_lib/auth.js";
+import { geofenceFromSettings, getSettings, haversineMeters } from "../_lib/geo.js";
 import {
   isValidMonth,
   currentMonth,
@@ -92,6 +95,8 @@ export async function onRequestGet(context) {
   const data = await employeeContext(context.env, session);
   if (!data) return apiError(404, "Empleado no encontrado.");
 
+  const settings = await getSettings(context.env);
+  const geofence = geofenceFromSettings(settings);
   const entries = await monthEntries(context.env, data.employee.id, month);
   const startDate = toLocalDate(data.employee.created_at);
   const { days, totals } = summarizeMonth(month, entries, data.schedules, startDate);
@@ -109,6 +114,7 @@ export async function onRequestGet(context) {
     days,
     totals,
     schedule: scheduleView(data.schedules),
+    geofence,
   });
 }
 
@@ -131,6 +137,34 @@ export async function onRequestPost(context) {
 
   const data = await employeeContext(context.env, session);
   if (!data) return apiError(404, "Empleado no encontrado.");
+
+  const settings = await getSettings(context.env);
+  const geofence = geofenceFromSettings(settings);
+
+  let distance = null;
+  let inside = null;
+  let accuracy = null;
+
+  if (geofence.enabled) {
+    const lat = Number(body?.latitude);
+    const lng = Number(body?.longitude);
+    accuracy = Number(body?.accuracy);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+      return apiError(
+        400,
+        "Necesitamos tu ubicación para fichar. Activá el GPS del celular y volvé a intentar."
+      );
+    }
+    distance = haversineMeters(lat, lng, geofence.lat, geofence.lng);
+    inside = distance <= geofence.radius;
+    if (!inside) {
+      return apiError(
+        403,
+        `Estás a ${Math.round(distance)} m de la empresa y el límite es de ${geofence.radius} m. Acercate y volvé a intentar.`,
+        { distance: Math.round(distance), radius: geofence.radius }
+      );
+    }
+  }
 
   const today = todayLocal();
   const last = await context.env.DB.prepare(
@@ -155,8 +189,9 @@ export async function onRequestPost(context) {
   const now = new Date().toISOString();
   await context.env.DB.prepare(
     `INSERT INTO time_entries
-       (employee_id, type, occurred_at, local_date, source, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`
+       (employee_id, type, occurred_at, local_date, source, latitude, longitude,
+        accuracy_m, distance_m, inside_geofence, ip_hash, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       data.employee.id,
@@ -164,6 +199,12 @@ export async function onRequestPost(context) {
       now,
       today,
       "web",
+      geofence.enabled ? Number(body?.latitude) : null,
+      geofence.enabled ? Number(body?.longitude) : null,
+      geofence.enabled && Number.isFinite(accuracy) ? accuracy : null,
+      distance != null ? Math.round(distance) : null,
+      inside == null ? null : inside ? 1 : 0,
+      await sha256(clientIp(context.request) + "|tarres-asistencia"),
       now
     )
     .run();
@@ -182,6 +223,7 @@ export async function onRequestPost(context) {
     entry: {
       type: action,
       time: toLocalTime(now),
+      distance: distance != null ? Math.round(distance) : null,
     },
     today: todaySummary,
   });

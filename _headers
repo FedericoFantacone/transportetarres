@@ -34,3 +34,10 @@
 # Assets estáticos: una semana de caché (los nombres no llevan hash).
 /assets/*
   Cache-Control: public, max-age=604800
+
+# JS y CSS: siempre revalidar para que los cambios lleguen al instante.
+/assets/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/css/*
+  Cache-Control: public, max-age=0, must-revalidate

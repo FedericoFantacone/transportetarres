@@ -25,6 +25,9 @@ export function entryView(entry) {
     date: entry.local_date,
     source: entry.source,
     note: entry.note || "",
+    distance: entry.distance_m != null ? Math.round(entry.distance_m) : null,
+    insideGeofence:
+      entry.inside_geofence == null ? null : entry.inside_geofence === 1,
     voided: Boolean(entry.voided_at),
     createdAt: entry.occurred_at,
   };

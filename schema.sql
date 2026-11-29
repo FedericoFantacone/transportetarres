@@ -49,6 +49,12 @@ CREATE TABLE IF NOT EXISTS time_entries (
   occurred_at TEXT NOT NULL,
   local_date TEXT NOT NULL,
   source TEXT NOT NULL DEFAULT 'web',
+  latitude REAL,
+  longitude REAL,
+  accuracy_m REAL,
+  distance_m REAL,
+  inside_geofence INTEGER,
+  ip_hash TEXT,
   note TEXT,
   created_by INTEGER,
   created_at TEXT NOT NULL,
@@ -86,4 +92,8 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 
 INSERT OR IGNORE INTO settings (key, value) VALUES
-  ('company_name', 'Transportes Tarrés');
+  ('company_name', 'Transportes Tarrés'),
+  ('geo_enabled', '0'),
+  ('geo_lat', ''),
+  ('geo_lng', ''),
+  ('geo_radius_m', '250');
