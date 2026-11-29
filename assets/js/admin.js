@@ -326,8 +326,8 @@
           })
           .join("");
         return `
-        <tr class="group-row">
-          <td colspan="7"><strong>${escapeHtml(location || "Sin ubicación")}</strong> <span class="group-count">${items.length}</span></td>
+        <tr class="group-row group-row--${locationClass(location)}">
+          <td colspan="7"><strong>${escapeHtml(location || "Sin ubicación")}</strong></td>
         </tr>
         ${rows}
       `;
@@ -394,13 +394,19 @@
           )
           .join("");
         return `
-        <tr class="group-row">
-          <td colspan="8"><strong>${escapeHtml(location || "Sin ubicación")}</strong> <span class="group-count">${items.length}</span></td>
+        <tr class="group-row group-row--${locationClass(location)}">
+          <td colspan="8"><strong>${escapeHtml(location || "Sin ubicación")}</strong></td>
         </tr>
         ${rows}
       `;
       })
       .join("");
+  }
+
+  function locationClass(location) {
+    if (location === "Buenos Aires") return "ba";
+    if (location === "Mar del Plata") return "mdq";
+    return "other";
   }
 
   function groupByLocation(list) {
