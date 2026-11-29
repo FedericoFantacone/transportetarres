@@ -26,7 +26,7 @@
 <link rel="preload" href="assets/img/hero-poster.jpg" as="image">
 <link rel="stylesheet" href="assets/css/style.css?v=20261128a">
 <script>document.documentElement.className += ' js';</script>
-<script src="assets/js/main.js?v=20261128a" defer></script>
+<script src="assets/js/main.js?v=20261128f" defer></script>
 
 <script type="application/ld+json">
 {
@@ -550,7 +550,7 @@
 
         <div class="quote__soon reveal">
           <span class="pulse"></span>
-          <p><strong>Muy pronto:</strong> WhatsApp directo y envío automático del formulario por mail.</p>
+          <p><strong>WhatsApp directo:</strong> al enviar, se abre WhatsApp con tu consulta lista para mandar.</p>
         </div>
       </div>
 
@@ -571,19 +571,14 @@
           </label>
         </div>
 
-        <div class="form__row form__row--two">
+        <div class="form__row">
           <label class="field">
             <span>Teléfono</span>
             <input type="tel" name="telefono" autocomplete="tel" placeholder="223 000 0000" required>
           </label>
-          <label class="field">
-            <span>Email</span>
-            <input type="email" name="email" autocomplete="email" placeholder="nombre@empresa.com" required>
-          </label>
         </div>
 
         <fieldset class="chips">
-          <legend>Tipo de servicio</legend>
           <label><input type="radio" name="servicio" value="Carga general" checked><span>Carga general</span></label>
           <label><input type="radio" name="servicio" value="Carga completa"><span>Carga completa</span></label>
           <label><input type="radio" name="servicio" value="Distribución"><span>Distribución</span></label>
@@ -618,7 +613,7 @@
           Enviar consulta
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         </button>
-        <p class="form__legal">Formulario de demostración. El envío por mail se activará en la próxima etapa del sitio.</p>
+        <p class="form__legal">Al pulsar "Enviar consulta" se abre WhatsApp con el mensaje listo para mandar.</p>
         <div class="form__status" role="status" aria-live="polite"></div>
       </form>
     </div>
@@ -649,7 +644,8 @@
 
     <div class="footer__col">
       <p class="footer__title">Contacto</p>
-      <a href="tel:+542233466022">223 346-6022</a>
+      <a href="https://wa.me/5492233466022" target="_blank" rel="noopener">WhatsApp: 223 346-6022</a>
+      <a href="tel:+542233466022">Llamar: 223 346-6022</a>
       <a href="https://maps.google.com/?q=Belgrano+4766,+Mar+del+Plata" target="_blank" rel="noopener">Belgrano 4766, Mar del Plata</a>
       <p>Lunes a viernes · 7 a 14</p>
       <a href="https://www.facebook.com/transportes.tarres" target="_blank" rel="noopener">Facebook</a>
@@ -657,8 +653,8 @@
 
     <div class="footer__col footer__col--note">
       <p class="footer__title">Próximamente</p>
-      <p>WhatsApp directo y envío de consultas por mail. Estamos preparando los canales para que contactarnos sea todavía más simple.</p>
-      <a class="link-arrow link-arrow--light" href="#cotizar">Dejar una consulta
+      <p>Seguimos mejorando el sitio. Por ahora, contactanos por WhatsApp o dejá tu consulta en el formulario.</p>
+      <a class="link-arrow link-arrow--light" href="https://wa.me/5492233466022" target="_blank" rel="noopener">Chatear por WhatsApp
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
       </a>
     </div>
@@ -676,16 +672,16 @@
     <button class="wa__close" type="button" data-wa-close aria-label="Cerrar panel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
-    <p class="wa__kicker">Canal en preparación</p>
-    <strong>WhatsApp Tarrés</strong>
-    <p>Muy pronto vas a poder escribirnos directo por WhatsApp. Por ahora, llamanos o dejá tu consulta en el formulario.</p>
-    <a class="btn btn--red btn--sm" href="tel:+542233466022">Llamar al 223 346-6022</a>
+    <p class="wa__kicker">WhatsApp Tarrés</p>
+    <strong>Chateá con nosotros</strong>
+    <p>Escribinos por WhatsApp para consultas y cotizaciones. Te respondemos en horario de atención.</p>
+    <a class="btn btn--red btn--sm" href="https://wa.me/5492233466022" target="_blank" rel="noopener">Abrir WhatsApp</a>
     <a class="wa__link" href="#cotizar" data-wa-close>Ir al formulario</a>
   </div>
-  <button class="wa__btn" type="button" data-wa-toggle aria-expanded="false" aria-controls="wa-panel" aria-label="WhatsApp próximamente">
+  <button class="wa__btn" type="button" data-wa-toggle aria-expanded="false" aria-controls="wa-panel" aria-label="WhatsApp">
     <span class="wa__pulse" aria-hidden="true"></span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.3 2.8 2.4 4.9 5.2 5.2l1-1.2 1.8.8c-.2 1.4-1.3 2.2-2.7 2-3.9-.5-6.5-3.1-7-7-.2-1.4.6-2.5 2-2.7l.8 1.8L9 8.5Z"/></svg>
-    <span class="wa__tooltip">WhatsApp · próximamente</span>
+    <span class="wa__tooltip">WhatsApp</span>
   </button>
 </div>
 

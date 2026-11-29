@@ -180,8 +180,10 @@
   const year = $("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());
 
+const WA_NUMBER = "5492233466022";
+
   /* ---------------------------------------------------------
-     Formulario presentacional
+     Formulario de cotización -> WhatsApp
      --------------------------------------------------------- */
   const quoteForm = $("[data-quote-form]");
   if (quoteForm) {
@@ -205,13 +207,28 @@
         return;
       }
 
+      const data = new FormData(quoteForm);
+      const lines = [
+        "Hola Transportes Tarrés, quiero una cotización.",
+        "",
+        `Nombre: ${data.get("nombre") || ""}`,
+        `Empresa: ${data.get("empresa") || "-"}`,
+        `Teléfono: ${data.get("telefono") || ""}`,
+        `Servicio: ${data.get("servicio") || ""}`,
+        `Origen: ${data.get("origen") || ""}`,
+        `Destino: ${data.get("destino") || ""}`,
+        `Mensaje: ${data.get("mensaje") || "-"}`,
+      ];
+      const text = encodeURIComponent(lines.join("\n"));
+      const url = `https://wa.me/${WA_NUMBER}?text=${text}`;
+
       if (status) {
-        status.textContent =
-          "¡Gracias! Tu consulta quedó preparada. El envío automático por mail se activa en la próxima etapa del sitio; mientras tanto, podés llamarnos al 223 346-6022.";
+        status.textContent = "Se abrió WhatsApp con tu consulta lista para enviar.";
         status.classList.add("is-visible");
       }
       quoteForm.reset();
       required.forEach((field) => (field.style.borderColor = ""));
+      window.open(url, "_blank", "noopener");
       if (status) status.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
