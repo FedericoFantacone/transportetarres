@@ -183,11 +183,11 @@
 const WA_NUMBER = "5492233466022";
 
   /* ---------------------------------------------------------
-     Formulario de cotización -> WhatsApp
+     Formulario de cotización -> email
      --------------------------------------------------------- */
   const quoteForm = $("[data-quote-form]");
   if (quoteForm) {
-    quoteForm.addEventListener("submit", (e) => {
+    quoteForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = quoteForm.querySelector(".form__status");
       const required = $$("[required]", quoteForm);
@@ -207,29 +207,51 @@ const WA_NUMBER = "5492233466022";
         return;
       }
 
-      const data = new FormData(quoteForm);
-      const lines = [
-        "Hola Transportes Tarrés, quiero una cotización.",
-        "",
-        `Nombre: ${data.get("nombre") || ""}`,
-        `Empresa: ${data.get("empresa") || "-"}`,
-        `Teléfono: ${data.get("telefono") || ""}`,
-        `Servicio: ${data.get("servicio") || ""}`,
-        `Origen: ${data.get("origen") || ""}`,
-        `Destino: ${data.get("destino") || ""}`,
-        `Mensaje: ${data.get("mensaje") || "-"}`,
-      ];
-      const text = encodeURIComponent(lines.join("\n"));
-      const url = `https://wa.me/${WA_NUMBER}?text=${text}`;
-
+      const submitBtn = quoteForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enviando…";
+      }
       if (status) {
-        status.textContent = "Se abrió WhatsApp con tu consulta lista para enviar.";
+        status.textContent = "Enviando tu consulta…";
         status.classList.add("is-visible");
       }
-      quoteForm.reset();
-      required.forEach((field) => (field.style.borderColor = ""));
-      window.open(url, "_blank", "noopener");
-      if (status) status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      try {
+        const formData = new FormData(quoteForm);
+        formData.append("_subject", "Nueva cotización - Transportes Tarrés");
+        formData.append("_template", "table");
+        formData.append("_captcha", "false");
+
+        const response = await fetch("https://formsubmit.co/ajax/federicofantacone1@gmail.com", {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: formData,
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || result.success === false || result.success === "false") {
+          throw new Error(result.message || "No pudimos enviar la consulta. Probá de nuevo.");
+        }
+
+        if (status) {
+          status.textContent = "¡Gracias! Tu consulta fue enviada. Te respondemos a la brevedad.";
+          status.classList.add("is-visible");
+        }
+        quoteForm.reset();
+        required.forEach((field) => (field.style.borderColor = ""));
+      } catch (error) {
+        if (status) {
+          status.textContent = error.message || "No pudimos enviar la consulta. Probá de nuevo o llamanos al 223 346-6022.";
+          status.classList.add("is-visible");
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'Enviar consulta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
+        }
+        if (status) status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     });
 
     $$("[required]", quoteForm).forEach((field) => {
