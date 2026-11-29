@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/assets/img/logo-mark.svg">
 <link rel="stylesheet" href="/assets/css/app.css?v=20261128a">
 <script src="/assets/js/theme.js?v=20261128a"></script>
-<script src="/assets/js/admin.js?v=20261128a" defer></script>
+<script src="/assets/js/admin.js?v=20261128g" defer></script>
 </head>
 <body>
 
@@ -218,12 +218,28 @@
       <div class="card">
         <div class="card__head">
           <div>
-            <h2>Geocerca de la empresa</h2>
-            <p>Validá que los fichajes se hagan desde la empresa.</p>
+            <h2>Geocerca por ubicación</h2>
+            <p>Configurá la validación de fichaje para Buenos Aires y Mar del Plata.</p>
           </div>
         </div>
         <form id="geo-form">
           <div class="form-grid form-grid--2">
+            <label class="field">
+              <span>Ubicación</span>
+              <select id="geo-location">
+                <option value="Buenos Aires">Buenos Aires</option>
+                <option value="Mar del Plata">Mar del Plata</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Dirección (se geocodifica)</span>
+              <span style="display:flex;gap:8px">
+                <input type="text" id="geo-address" placeholder="Belgrano 4766, Mar del Plata" style="flex:1">
+                <button class="btn btn--ghost" type="button" id="geo-search">Buscar</button>
+              </span>
+            </label>
+          </div>
+          <div class="form-grid form-grid--2" style="margin-top:14px">
             <label class="field">
               <span>Latitud</span>
               <input type="text" id="geo-lat" inputmode="decimal" placeholder="-37.9833000">
@@ -258,6 +274,25 @@
             <button class="btn btn--red" type="submit" id="geo-save">Guardar configuración</button>
           </div>
         </form>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h2>Estado por ubicación</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Ubicación</th>
+                <th>Estado</th>
+                <th>Radio</th>
+                <th>Coordenadas</th>
+              </tr>
+            </thead>
+            <tbody id="geo-summary-body">
+              <tr><td colspan="4" class="empty">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card">

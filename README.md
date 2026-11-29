@@ -11,8 +11,8 @@
 
 ### ¿Cómo se llega?
 
-- Botón "Portal de empleado" en el header del sitio (desktop) y en el menú móvil.
-- Ítem "07 · Portal de empleado" en la navegación.
+- Botón "Portal de empresa" en el header del sitio (desktop) y en el menú móvil.
+- Ítem "07 · Portal de empresa" en la navegación.
 - Link en el footer.
 - Directo: `https://transportetarres.com.ar/portal/` (para el QR de la puerta).
 - Administración: `/admin` se abre solo si la cuenta es de admin; si no, queda en `/portal`.

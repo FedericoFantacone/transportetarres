@@ -65,6 +65,7 @@ export async function onRequestGet(context) {
       lastName: employee.last_name,
       position: employee.position,
       area: employee.area,
+      location: employee.location || "",
       firstIn: day.firstIn,
       lastOut: day.lastOut,
       workedMinutes: day.workedMinutes,
@@ -84,12 +85,16 @@ export async function onRequestGet(context) {
   };
 
   const settings = await getSettings(context.env);
+  const geofences = {
+    "Buenos Aires": geofenceFromSettings(settings, "Buenos Aires"),
+    "Mar del Plata": geofenceFromSettings(settings, "Mar del Plata"),
+  };
 
   return json({
     date: today,
     counts,
     employees: list,
-    geofence: geofenceFromSettings(settings),
+    geofences,
   });
 }
 

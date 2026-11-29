@@ -1,5 +1,5 @@
 /* ============================================================
-   Transportes Tarrés · Portal de empleados y panel de gestión
+   Transportes Tarrés · Portal de empresa y panel de gestión
    ============================================================ */
 
 @font-face {
@@ -605,3 +605,8 @@ h1, h2, h3, p { margin: 0; }
 .theme-toggle .ico-sun { display: none; }
 :root[data-theme="dark"] .theme-toggle .ico-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .ico-moon { display: none; }
+
+/* ---------- Agrupacion por ubicacion ---------- */
+.group-row td { background: var(--paper-2); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--line); }
+.group-row strong { color: var(--ink); }
+.group-count { display: inline-block; min-width: 20px; text-align: center; padding: 1px 6px; border-radius: 999px; background: var(--red-soft); color: var(--red-deep); font-size: 11px; margin-left: 6px; }

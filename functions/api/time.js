@@ -96,7 +96,7 @@ export async function onRequestGet(context) {
   if (!data) return apiError(404, "Empleado no encontrado.");
 
   const settings = await getSettings(context.env);
-  const geofence = geofenceFromSettings(settings);
+  const geofence = geofenceFromSettings(settings, data.employee.location || "Mar del Plata");
   const entries = await monthEntries(context.env, data.employee.id, month);
   const startDate = toLocalDate(data.employee.created_at);
   const { days, totals } = summarizeMonth(month, entries, data.schedules, startDate);
@@ -139,7 +139,7 @@ export async function onRequestPost(context) {
   if (!data) return apiError(404, "Empleado no encontrado.");
 
   const settings = await getSettings(context.env);
-  const geofence = geofenceFromSettings(settings);
+  const geofence = geofenceFromSettings(settings, data.employee.location || "Mar del Plata");
 
   let distance = null;
   let inside = null;

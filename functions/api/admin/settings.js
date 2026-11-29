@@ -1,6 +1,13 @@
 import { apiError, json, readJson, requireDb, sameOrigin } from "../../_lib/http.js";
 import { audit, requireUser } from "../../_lib/auth.js";
-import { geofenceFromSettings, getSettings, isFiniteNumber } from "../../_lib/geo.js";
+import {
+  addressFromSettings,
+  geofenceFromSettings,
+  getSettings,
+  isFiniteNumber,
+} from "../../_lib/geo.js";
+
+const LOCATIONS = ["Buenos Aires", "Mar del Plata"];
 
 export async function onRequestGet(context) {
   const missing = requireDb(context.env);
@@ -8,8 +15,17 @@ export async function onRequestGet(context) {
   const session = await requireUser(context, ["admin"]);
   if (session instanceof Response) return session;
   const settings = await getSettings(context.env);
+
+  const geofences = {};
+  const addresses = {};
+  for (const location of LOCATIONS) {
+    geofences[location] = geofenceFromSettings(settings, location);
+    addresses[location] = addressFromSettings(settings, location);
+  }
+
   return json({
-    geofence: geofenceFromSettings(settings),
+    geofences,
+    addresses,
     companyName: settings.company_name || "Transportes Tarrés",
   });
 }
@@ -22,13 +38,18 @@ export async function onRequestPut(context) {
   if (session instanceof Response) return session;
 
   const body = await readJson(context.request);
+  const location = LOCATIONS.includes(body?.location) ? body.location : null;
+  if (!location) return apiError(400, "Ubicación inválida.");
+
+  const prefix = location === "Buenos Aires" ? "ba" : "mdq";
   const lat = body?.lat === "" || body?.lat == null ? null : Number(body.lat);
   const lng = body?.lng === "" || body?.lng == null ? null : Number(body.lng);
   const radius = Number(body?.radius);
   const enabled = body?.enabled ? "1" : "0";
+  const address = String(body?.address || "").trim();
 
   if (enabled === "1" && (!isFiniteNumber(lat) || !isFiniteNumber(lng))) {
-    return apiError(400, "Configurá la ubicación de la empresa antes de activar la geocerca.");
+    return apiError(400, "Configurá la ubicación antes de activar la geocerca.");
   }
   if (lat != null && (!isFiniteNumber(lat) || lat < -90 || lat > 90)) {
     return apiError(400, "Coordenadas inválidas.");
@@ -44,20 +65,23 @@ export async function onRequestPut(context) {
     context.env.DB.prepare(
       `INSERT INTO settings (key, value) VALUES (?, ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
-    )
-      .bind(key, String(value));
+    ).bind(key, String(value));
 
   await context.env.DB.batch([
-    upsert("geo_enabled", enabled),
-    upsert("geo_lat", isFiniteNumber(lat) ? lat.toFixed(7) : ""),
-    upsert("geo_lng", isFiniteNumber(lng) ? lng.toFixed(7) : ""),    upsert("geo_radius_m", Math.round(radius)),
+    upsert(`geo_${prefix}_enabled`, enabled),
+    upsert(`geo_${prefix}_lat`, isFiniteNumber(lat) ? lat.toFixed(7) : ""),
+    upsert(`geo_${prefix}_lng`, isFiniteNumber(lng) ? lng.toFixed(7) : ""),
+    upsert(`geo_${prefix}_radius_m`, Math.round(radius)),
+    upsert(`geo_${prefix}_address`, address),
   ]);
 
   await audit(context.env, session, "settings.update", "settings", "geofence", {
+    location,
     enabled,
     lat,
     lng,
     radius,
+    address,
   });
 
   return json({ ok: true });

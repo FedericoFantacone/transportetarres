@@ -11,6 +11,7 @@
     employees: [],
     overview: null,
     attendance: null,
+    settings: null,
     selectedEmployee: null,
     month: new Intl.DateTimeFormat("en-CA", {
       timeZone: TZ,
@@ -60,6 +61,9 @@
     calendar: $("#calendar"),
     attEmpty: $("#att-empty"),
     geoForm: $("#geo-form"),
+    geoLocation: $("#geo-location"),
+    geoAddress: $("#geo-address"),
+    geoSearch: $("#geo-search"),
     geoLat: $("#geo-lat"),
     geoLng: $("#geo-lng"),
     geoRadius: $("#geo-radius"),
@@ -67,6 +71,7 @@
     geoUse: $("#geo-use"),
     geoStatus: $("#geo-status"),
     geoSave: $("#geo-save"),
+    geoSummaryBody: $("#geo-summary-body"),
     employeeModal: $("#employee-modal"),
     empTitle: $("#emp-title"),
     empForm: $("#employee-form"),
@@ -280,7 +285,8 @@
     el.todayLabel.textContent = longDate(data.date);
     el.subtitle.textContent = `Hoy · ${longDate(data.date)}`;
 
-    el.geoAlert.hidden = Boolean(data.geofence?.enabled);
+    const allEnabled = data.geofences && Object.values(data.geofences).every((g) => g?.enabled);
+    el.geoAlert.hidden = Boolean(allEnabled);
 
     if (!data.employees.length) {
       el.todayBody.innerHTML =
@@ -288,13 +294,16 @@
       return;
     }
 
-    el.todayBody.innerHTML = data.employees
-      .map((employee) => {
-        const late =
-          employee.lateMinutes > 0
-            ? `<span class="badge badge--late">+${employee.lateMinutes} min</span>`
-            : "";
-        return `
+    const groups = groupByLocation(data.employees);
+    el.todayBody.innerHTML = groups
+      .map(([location, items]) => {
+        const rows = items
+          .map((employee) => {
+            const late =
+              employee.lateMinutes > 0
+                ? `<span class="badge badge--late">+${employee.lateMinutes} min</span>`
+                : "";
+            return `
           <tr>
             <td>
               <div class="table__name">
@@ -314,6 +323,14 @@
             </td>
           </tr>
         `;
+          })
+          .join("");
+        return `
+        <tr class="group-row">
+          <td colspan="7"><strong>${escapeHtml(location || "Sin ubicación")}</strong> <span class="group-count">${items.length}</span></td>
+        </tr>
+        ${rows}
+      `;
       })
       .join("");
   }
@@ -348,9 +365,12 @@
       return;
     }
 
-    el.employeesBody.innerHTML = list
-      .map(
-        (employee) => `
+    const groups = groupByLocation(list);
+    el.employeesBody.innerHTML = groups
+      .map(([location, items]) => {
+        const rows = items
+          .map(
+            (employee) => `
         <tr>
           <td>
             <div class="table__name">
@@ -371,8 +391,35 @@
           </td>
         </tr>
       `
-      )
+          )
+          .join("");
+        return `
+        <tr class="group-row">
+          <td colspan="8"><strong>${escapeHtml(location || "Sin ubicación")}</strong> <span class="group-count">${items.length}</span></td>
+        </tr>
+        ${rows}
+      `;
+      })
       .join("");
+  }
+
+  function groupByLocation(list) {
+    const order = ["Buenos Aires", "Mar del Plata"];
+    const groups = new Map();
+    for (const employee of list) {
+      const key = employee.location || "Sin ubicación";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(employee);
+    }
+    const sorted = [...groups.entries()].sort((a, b) => {
+      const ia = order.indexOf(a[0]);
+      const ib = order.indexOf(b[0]);
+      const ra = ia === -1 ? 99 : ia;
+      const rb = ib === -1 ? 99 : ib;
+      if (ra !== rb) return ra - rb;
+      return String(a[0]).localeCompare(String(b[0]));
+    });
+    return sorted;
   }
 
   function formatMoment(iso) {
@@ -725,45 +772,73 @@
   async function loadSettings() {
     try {
       const data = await api("/api/admin/settings");
-      el.geoLat.value = data.geofence.lat ?? "";
-      el.geoLng.value = data.geofence.lng ?? "";
-      el.geoRadius.value = data.geofence.radius ?? 250;
-      el.geoEnabled.checked = Boolean(data.geofence.enabled);
-      updateGeoStatus(data.geofence);
+      state.settings = data;
+      const location = el.geoLocation.value;
+      const geo = data.geofences?.[location] || {};
+      el.geoAddress.value = data.addresses?.[location] || "";
+      el.geoLat.value = geo.lat ?? "";
+      el.geoLng.value = geo.lng ?? "";
+      el.geoRadius.value = geo.radius ?? 250;
+      el.geoEnabled.checked = Boolean(geo.enabled);
+      updateGeoStatus(geo);
+      renderGeoSummary(data);
     } catch (error) {
       toast(error.message, "error");
     }
   }
 
   function updateGeoStatus(geofence) {
-    if (geofence.enabled) {
-      el.geoStatus.innerHTML = `<strong>Activa.</strong> Radio de ${geofence.radius} m alrededor de la empresa.`;
-    } else if (geofence.lat != null && geofence.lng != null) {
+    if (geofence?.enabled) {
+      el.geoStatus.innerHTML = `<strong>Activa.</strong> Radio de ${geofence.radius} m.`;
+    } else if (geofence?.lat != null && geofence?.lng != null) {
       el.geoStatus.innerHTML = "<strong>Configurada, pero desactivada.</strong>";
     } else {
       el.geoStatus.textContent = "Configurá la ubicación estando en la empresa.";
     }
   }
 
-  function useCurrentLocation() {
+  async function searchAddress() {
+    const address = el.geoAddress.value.trim();
+    if (!address) {
+      toast("Ingresá una dirección primero.", "error");
+      return;
+    }
+    el.geoSearch.disabled = true;
+    el.geoSearch.textContent = "Buscando…";
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`,
+        { headers: { "Accept-Language": "es" } }
+      );
+      const results = await response.json();
+      if (!Array.isArray(results) || !results.length) {
+        toast("No encontramos esa dirección. Probá con más detalle.", "error");
+        return;
+      }
+      el.geoLat.value = Number(results[0].lat).toFixed(7);
+      el.geoLng.value = Number(results[0].lon).toFixed(7);
+      el.geoStatus.innerHTML = `<strong>Ubicación encontrada.</strong> Revisá las coordenadas y guardá.`;
+    } catch (error) {
+      toast("No pudimos buscar la dirección. Cargá latitud y longitud manualmente.", "error");
+    } finally {
+      el.geoSearch.disabled = false;
+      el.geoSearch.textContent = "Buscar";
+    }
+  }
+
+  async function useCurrentLocation() {
     if (!navigator.geolocation) {
       toast("Tu navegador no permite obtener la ubicación.", "error");
       return;
     }
-    el.geoUse.disabled = true;
-    el.geoUse.textContent = "Ubicando…";
     navigator.geolocation.getCurrentPosition(
       (position) => {
         el.geoLat.value = position.coords.latitude.toFixed(7);
         el.geoLng.value = position.coords.longitude.toFixed(7);
         el.geoStatus.innerHTML = `<strong>Ubicación tomada.</strong> Precisión ±${Math.round(position.coords.accuracy)} m. Guardá para aplicar.`;
-        el.geoUse.disabled = false;
-        el.geoUse.textContent = "Usar mi ubicación actual";
       },
       () => {
         toast("No pudimos obtener tu ubicación. Probá de nuevo.", "error");
-        el.geoUse.disabled = false;
-        el.geoUse.textContent = "Usar mi ubicación actual";
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
@@ -771,11 +846,14 @@
 
   async function saveSettings(event) {
     event.preventDefault();
+    const location = el.geoLocation.value;
     const payload = {
+      location,
       enabled: el.geoEnabled.checked,
       lat: el.geoLat.value.trim() === "" ? null : Number(el.geoLat.value),
       lng: el.geoLng.value.trim() === "" ? null : Number(el.geoLng.value),
       radius: Number(el.geoRadius.value),
+      address: el.geoAddress.value.trim(),
     };
     if (payload.enabled && (!Number.isFinite(payload.lat) || !Number.isFinite(payload.lng))) {
       toast("Cargá la latitud y la longitud antes de activar la geocerca.", "error");
@@ -797,6 +875,26 @@
       el.geoSave.disabled = false;
       el.geoSave.textContent = "Guardar configuración";
     }
+  }
+
+  function renderGeoSummary(data) {
+    const locations = ["Buenos Aires", "Mar del Plata"];
+    el.geoSummaryBody.innerHTML = locations
+      .map((location) => {
+        const geo = data.geofences?.[location] || {};
+        const address = data.addresses?.[location] || "";
+        const coords =
+          geo.lat != null && geo.lng != null ? `${geo.lat}, ${geo.lng}` : "Sin configurar";
+        return `
+        <tr>
+          <td><strong>${escapeHtml(location)}</strong>${address ? `<br><small>${escapeHtml(address)}</small>` : ""}</td>
+          <td>${geo.enabled ? '<span class="badge badge--in">Activa</span>' : '<span class="badge badge--absent">Inactiva</span>'}</td>
+          <td class="num">${geo.radius || 250} m</td>
+          <td class="num">${coords}</td>
+        </tr>
+      `;
+      })
+      .join("");
   }
 
   /* ---------- Auxiliares ---------- */
@@ -887,7 +985,9 @@
 
   el.entryForm.addEventListener("submit", saveEntry);
   el.geoForm.addEventListener("submit", saveSettings);
+  el.geoSearch.addEventListener("click", searchAddress);
   el.geoUse.addEventListener("click", useCurrentLocation);
+  el.geoLocation.addEventListener("change", loadSettings);
 
   el.todayBody.addEventListener("click", (event) => {
     const button = event.target.closest("[data-view-employee]");
