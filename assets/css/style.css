@@ -368,7 +368,7 @@ body.menu-open { overflow: hidden; }
   height: min(100svh, 880px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   overflow: hidden;
   background: #201a14;
 }
@@ -401,7 +401,6 @@ body.menu-open { overflow: hidden; }
   grid-template-columns: minmax(0, 1fr) 360px;
   align-items: end;
   gap: 40px;
-  padding-top: clamp(40px, 6vh, 70px);
   padding-bottom: clamp(40px, 6vh, 70px);
 }
 .hero__copy { max-width: 640px; color: var(--white); }
@@ -1327,8 +1326,4 @@ body.menu-open { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .js .reveal { opacity: 1; transform: none; }
-}
-
-@media (min-width: 1081px) and (max-width: 1320px) {
-  .route-card { position: static; width: 100%; max-width: 360px; margin: 24px 0 0 var(--pad); }
 }
