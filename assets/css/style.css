@@ -1222,8 +1222,10 @@ body.menu-open { overflow: hidden; }
   .nav { display: none; }
   .menu-toggle { display: block; }
   .header__cta { display: none; }
-  .header__portal { display: none; }
-  .header__actions { margin-left: auto; }
+  .header__portal { display: inline-flex; padding: 7px 9px; font-size: 0; gap: 0; }
+  .header__portal__label { display: none; }
+  .header__portal svg { width: 17px; height: 17px; }
+  .header__actions { margin-left: auto; gap: 8px; }
   .hero__inner { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-bottom: 90px; }
   .route-card { max-width: 420px; }
   .hero__badges { display: none; }

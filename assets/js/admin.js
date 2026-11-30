@@ -181,12 +181,6 @@
     });
   }
 
-  function initials(employee) {
-    const first = String(employee.firstName || employee.name || "").trim().charAt(0);
-    const last = String(employee.lastName || "").trim().charAt(0);
-    return `${first}${last}`.toUpperCase() || "·";
-  }
-
   function scheduleLabel(schedule) {
     if (!schedule) return "Sin horario";
     return `${schedule.start} a ${schedule.end}`;
@@ -325,12 +319,9 @@
             return `
           <tr>
             <td data-label="Empleado">
-              <div class="emp-cell">
-                <span class="emp-avatar emp-avatar--${locationClass(employee.location)}">${escapeHtml(initials(employee))}</span>
-                <div class="emp-info">
-                  <strong>${escapeHtml(employee.name)}</strong>
-                  <small>Legajo ${escapeHtml(employee.legajo)}${employee.position ? ` · ${escapeHtml(employee.position)}` : ""}</small>
-                </div>
+              <div class="table__name">
+                <strong>${escapeHtml(employee.name)}</strong>
+                <small>Legajo ${escapeHtml(employee.legajo)}${employee.position ? ` · ${escapeHtml(employee.position)}` : ""}</small>
               </div>
             </td>
             <td class="num" data-label="Horario"><span class="sched-pill">${scheduleLabel(employee.schedule)}</span></td>
@@ -400,12 +391,9 @@
             return `
         <tr>
           <td data-label="Empleado">
-            <div class="emp-cell">
-              <span class="emp-avatar emp-avatar--${locationClass(employee.location)}">${escapeHtml(initials(employee))}</span>
-              <div class="emp-info">
-                <strong>${escapeHtml(employee.name)}</strong>
-                <small>Legajo ${escapeHtml(employee.legajo)}</small>
-              </div>
+            <div class="table__name">
+              <strong>${escapeHtml(employee.name)}</strong>
+              <small>Legajo ${escapeHtml(employee.legajo)}</small>
             </div>
           </td>
           <td class="num" data-label="Puesto">${escapeHtml(employee.position || "—")}</td>
