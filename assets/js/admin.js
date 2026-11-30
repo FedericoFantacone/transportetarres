@@ -271,7 +271,16 @@
     for (const [key, section] of Object.entries(el.sections)) {
       section.hidden = key !== name;
     }
-    if (name === "today") loadOverview();
+    if (state.todayTimer) {
+      clearInterval(state.todayTimer);
+      state.todayTimer = null;
+    }
+    if (name === "today") {
+      loadOverview();
+      state.todayTimer = setInterval(() => {
+        if (state.tab === "today" && !document.hidden) loadOverview();
+      }, 60000);
+    }
     if (name === "employees") loadEmployees();
     if (name === "attendance") loadAttendance();
     if (name === "settings") loadSettings();
