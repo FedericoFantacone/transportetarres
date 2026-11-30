@@ -106,6 +106,7 @@ export async function onRequestGet(context) {
 
   return json({
     date: today,
+    currentMinutes,
     counts,
     employees: list,
     geofences,
