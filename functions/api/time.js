@@ -16,7 +16,14 @@ import {
   toLocalTime,
   todayLocal,
 } from "../_lib/time.js";
-import { scheduleMap, summarizeDay, summarizeMonth } from "../_lib/attendance.js";
+import {
+  applyLeave,
+  monthTotals,
+  scheduleMap,
+  summarizeDay,
+  summarizeMonth,
+} from "../_lib/attendance.js";
+import { isOnLeave } from "../_lib/employees.js";
 
 async function employeeContext(env, session) {
   const employee = await env.DB.prepare("SELECT * FROM employees WHERE id = ?")
@@ -57,6 +64,8 @@ function employeeView(employee) {
     name: `${employee.first_name} ${employee.last_name}`.trim(),
     position: employee.position,
     area: employee.area,
+    onLeave: isOnLeave(employee),
+    leaveUntil: employee.leave_until || null,
   };
 }
 
@@ -99,20 +108,24 @@ export async function onRequestGet(context) {
   const geofence = geofenceFromSettings(settings, data.employee.location || "Mar del Plata");
   const entries = await monthEntries(context.env, data.employee.id, month);
   const startDate = toLocalDate(data.employee.created_at);
-  const { days, totals } = summarizeMonth(month, entries, data.schedules, startDate);
+  const onLeave = isOnLeave(data.employee);
+  const leaveUntil = data.employee.leave_until || null;
+  const summary = summarizeMonth(month, entries, data.schedules, startDate);
+  const days = applyLeave(summary.days, onLeave, leaveUntil);
   const today = summarizeDay(
     todayLocal(),
     entries,
     data.schedules[weekdayToday()],
     startDate
   );
+  if (onLeave && !today.firstIn) today.status = "leave";
 
   return json({
     employee: employeeView(data.employee),
     month,
     today,
     days,
-    totals,
+    totals: monthTotals(days),
     schedule: scheduleView(data.schedules),
     geofence,
   });

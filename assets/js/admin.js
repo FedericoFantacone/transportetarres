@@ -88,6 +88,9 @@
     schedTolerance: $("#sched-tolerance"),
     empActiveWrap: $("#emp-active-wrap"),
     empActive: $("#emp-active"),
+    empLeave: $("#emp-leave"),
+    empLeaveUntilWrap: $("#emp-leave-until-wrap"),
+    empLeaveUntil: $("#emp-leave-until"),
     empDeactivate: $("#emp-deactivate"),
     empSave: $("#emp-save"),
     entryModal: $("#entry-modal"),
@@ -183,12 +186,22 @@
     return `${schedule.start} a ${schedule.end}`;
   }
 
+  function shortDate(value) {
+    if (!value) return "";
+    const [year, month, day] = String(value).slice(0, 10).split("-");
+    return `${day}/${month}`;
+  }
+
   function statusBadge(day) {
     if (day.status === "in") return '<span class="badge badge--open">En curso</span>';
     if (day.status === "incomplete") {
       return '<span class="badge badge--open">Salida pendiente</span>';
     }
     if (day.status === "out") return '<span class="badge badge--out">Completa</span>';
+    if (day.status === "leave") {
+      const until = day.leaveUntil ? ` <small class="badge-note">vuelve ${shortDate(day.leaveUntil)}</small>` : "";
+      return `<span class="badge badge--leave">Licencia</span>${until}`;
+    }
     if (day.status === "absent") return '<span class="badge badge--absent">Ausente</span>';
     if (day.status === "pending") return '<span class="badge">Sin fichar</span>';
     if (day.status === "future") return '<span class="badge badge--rest">—</span>';
@@ -369,8 +382,13 @@
     el.employeesBody.innerHTML = groups
       .map(([location, items]) => {
         const rows = items
-          .map(
-            (employee) => `
+          .map((employee) => {
+            const state = !employee.active
+              ? '<span class="badge badge--absent">Baja</span>'
+              : employee.onLeave
+                ? statusBadge({ status: "leave", leaveUntil: employee.leaveUntil })
+                : '<span class="badge badge--in">Activo</span>';
+            return `
         <tr>
           <td>
             <div class="table__name">
@@ -383,15 +401,15 @@
           <td class="num">${escapeHtml(employee.username || employee.legajo)}</td>
           <td class="num">${escapeHtml(employee.password || "—")}</td>
           <td class="num">${employee.lastLoginAt ? formatMoment(employee.lastLoginAt) : "Nunca"}</td>
-          <td>${employee.active ? '<span class="badge badge--in">Activo</span>' : '<span class="badge badge--absent">Baja</span>'}</td>
+          <td>${state}</td>
           <td>
             <div class="table__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-edit-employee="${employee.id}">Editar</button>
             </div>
           </td>
         </tr>
-      `
-          )
+      `;
+          })
           .join("");
         return `
         <tr class="group-row group-row--${locationClass(location)}">
@@ -478,6 +496,13 @@
     };
   }
 
+  function syncLeaveFields() {
+    const checked = el.empLeave.checked;
+    el.empLeaveUntilWrap.hidden = !checked;
+    el.empLeaveUntil.disabled = !checked;
+    if (!checked) el.empLeaveUntil.value = "";
+  }
+
   function openNewEmployee() {
     state.editingId = null;
     el.empTitle.textContent = "Nuevo empleado";
@@ -486,6 +511,9 @@
     el.empPin.value = "";
     el.empPin.placeholder = "Obligatorio: 6 números";
     el.empActiveWrap.hidden = true;
+    el.empLeave.checked = false;
+    el.empLeaveUntil.value = "";
+    syncLeaveFields();
     el.empDeactivate.hidden = true;
     setScheduleForm(null);
     openModal("employee");
@@ -509,6 +537,9 @@
       el.empPhone.value = employee.phone || "";
       el.empActiveWrap.hidden = false;
       el.empActive.checked = employee.active;
+      el.empLeave.checked = Boolean(employee.onLeave);
+      el.empLeaveUntil.value = employee.leaveUntil || "";
+      syncLeaveFields();
       el.empDeactivate.hidden = !employee.active;
       setScheduleForm(employee.schedule);
       openModal("employee");
@@ -536,6 +567,8 @@
       }
     } else {
       payload.active = el.empActive.checked;
+      payload.onLeave = el.empLeave.checked;
+      payload.leaveUntil = el.empLeave.checked ? el.empLeaveUntil.value || "" : "";
       if (payload.pin && !/^\d{6}$/.test(payload.pin)) {
         toast("El PIN tiene que ser de 6 números.", "error");
         return;
@@ -651,6 +684,7 @@
       const num = Number(day.date.slice(8, 10));
       const classes = ["calendar__day"];
       if (day.status === "absent") classes.push("calendar__day--absent");
+      else if (day.status === "leave") classes.push("calendar__day--leave");
       else if (day.firstIn && day.lateMinutes > 0) classes.push("calendar__day--late");
       else if (day.status === "in" || day.status === "incomplete") {
         classes.push("calendar__day--in");
@@ -664,6 +698,8 @@
           </div>`;
       } else if (day.status === "absent") {
         times = '<div class="calendar__times">Ausente</div>';
+      } else if (day.status === "leave") {
+        times = '<div class="calendar__times">Licencia</div>';
       }
 
       cells.push(`
@@ -952,6 +988,7 @@
   el.employeeSearch.addEventListener("input", renderEmployees);
   el.newEmployee.addEventListener("click", openNewEmployee);
   el.empForm.addEventListener("submit", saveEmployee);
+  el.empLeave.addEventListener("change", syncLeaveFields);
   el.empDeactivate.addEventListener("click", deactivateEmployee);
 
   el.attEmployee.addEventListener("change", () => {

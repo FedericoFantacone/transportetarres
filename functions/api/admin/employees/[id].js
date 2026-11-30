@@ -2,11 +2,13 @@ import { apiError, json, readJson, requireDb, sameOrigin } from "../../../_lib/h
 import { audit, requireUser } from "../../../_lib/auth.js";
 import {
   employeeView,
+  employeesHaveLeaveColumns,
   insertSchedules,
   normalizeSchedule,
   scheduleFromRows,
   validateEmployeeInput,
 } from "../../../_lib/employees.js";
+import { isValidDate } from "../../../_lib/time.js";
 
 function employeeId(context) {
   const id = Number(context.params?.id);
@@ -71,16 +73,63 @@ export async function onRequestPatch(context) {
   }
 
   const active = body?.active === undefined ? current.employee.active : body.active ? 1 : 0;
+  const leavesColumns = await employeesHaveLeaveColumns(context.env.DB);
+  const wantsLeave = Boolean(body?.onLeave) || Boolean(String(body?.leaveUntil || "").trim());
+  if (wantsLeave && !leavesColumns) {
+    return apiError(
+      409,
+      "La base de datos todavía no tiene las columnas de licencia. Aplicá migrate-leave.sql en el SQL editor de Cloudflare."
+    );
+  }
+  const onLeave =
+    body?.onLeave === undefined
+      ? current.employee.on_leave === 1
+        ? 1
+        : 0
+      : body.onLeave
+        ? 1
+        : 0;
+  let leaveUntil =
+    body?.leaveUntil === undefined
+      ? current.employee.leave_until || null
+      : String(body.leaveUntil || "").trim() || null;
+  if (leaveUntil && !isValidDate(leaveUntil)) {
+    return apiError(400, "La fecha de regreso no es válida.");
+  }
+  if (!onLeave) leaveUntil = null;
   const now = new Date().toISOString();
 
-  await context.env.DB.prepare(
-    `UPDATE employees
-        SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
-            active = ?, updated_at = ?
-      WHERE id = ?`
-  )
-    .bind(firstName, lastName, position, area, phone, location, active, now, id)
-    .run();
+  if (leavesColumns) {
+    await context.env.DB.prepare(
+      `UPDATE employees
+          SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
+              active = ?, on_leave = ?, leave_until = ?, updated_at = ?
+        WHERE id = ?`
+    )
+      .bind(
+        firstName,
+        lastName,
+        position,
+        area,
+        phone,
+        location,
+        active,
+        onLeave,
+        leaveUntil,
+        now,
+        id
+      )
+      .run();
+  } else {
+    await context.env.DB.prepare(
+      `UPDATE employees
+          SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
+              active = ?, updated_at = ?
+        WHERE id = ?`
+    )
+      .bind(firstName, lastName, position, area, phone, location, active, now, id)
+      .run();
+  }
 
   if (pin) {
     await context.env.DB.prepare(
@@ -110,6 +159,8 @@ export async function onRequestPatch(context) {
 
   await audit(context.env, session, "employee.update", "employee", id, {
     active,
+    onLeave,
+    leaveUntil,
     pinReset: Boolean(pin),
     scheduleChanged: Boolean(body?.schedule),
   });
@@ -137,11 +188,20 @@ export async function onRequestDelete(context) {
     .first();
   if (!employee) return apiError(404, "Empleado no encontrado.");
 
-  await context.env.DB.prepare(
-    "UPDATE employees SET active = 0, updated_at = ? WHERE id = ?"
-  )
-    .bind(new Date().toISOString(), id)
-    .run();
+  const leavesColumns = await employeesHaveLeaveColumns(context.env.DB);
+  if (leavesColumns) {
+    await context.env.DB.prepare(
+      "UPDATE employees SET active = 0, on_leave = 0, leave_until = NULL, updated_at = ? WHERE id = ?"
+    )
+      .bind(new Date().toISOString(), id)
+      .run();
+  } else {
+    await context.env.DB.prepare(
+      "UPDATE employees SET active = 0, updated_at = ? WHERE id = ?"
+    )
+      .bind(new Date().toISOString(), id)
+      .run();
+  }
   await context.env.DB.prepare(
     "DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE employee_id = ?)"
   )

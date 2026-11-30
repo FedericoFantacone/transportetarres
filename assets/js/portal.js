@@ -239,12 +239,24 @@
       late.textContent = `Tarde +${today.lateMinutes} min`;
       status.appendChild(late);
     }
+
+    if (today.status === "leave") {
+      const leave = document.createElement("span");
+      leave.className = "badge badge--leave";
+      leave.textContent = "Licencia";
+      status.appendChild(leave);
+      const until = state.data?.employee?.leaveUntil;
+      el.punchNote.textContent = until
+        ? `Estás de licencia. Regresás el ${shortDate(until)}.`
+        : "Estás de licencia.";
+    }
   }
 
   function statusBadge(day) {
     if (day.status === "in") return '<span class="badge badge--open">En curso</span>';
     if (day.status === "incomplete") return '<span class="badge badge--open">Salida pendiente</span>';
     if (day.status === "out") return '<span class="badge badge--out">Completa</span>';
+    if (day.status === "leave") return '<span class="badge badge--leave">Licencia</span>';
     if (day.status === "absent") return '<span class="badge badge--absent">Ausente</span>';
     return '<span class="badge badge--rest">Franco</span>';
   }

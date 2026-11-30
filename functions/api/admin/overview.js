@@ -3,7 +3,7 @@ import { requireUser } from "../../_lib/auth.js";
 import { geofenceFromSettings, getSettings } from "../../_lib/geo.js";
 import { todayLocal, weekdayOf, toLocalDate, toLocalTime } from "../../_lib/time.js";
 import { scheduleMap, summarizeDay } from "../../_lib/attendance.js";
-
+import { isOnLeave } from "../../_lib/employees.js";
 export async function onRequestGet(context) {
   const missing = requireDb(context.env);
   if (missing) return missing;
@@ -56,6 +56,8 @@ export async function onRequestGet(context) {
       const limit = hour * 60 + minute + Number(schedule.tolerance_minutes || 0);
       if (currentMinutes < limit) status = "pending";
     }
+    const onLeave = isOnLeave(employee);
+    if (onLeave && !day.firstIn) status = "leave";
 
     return {
       id: employee.id,
@@ -73,6 +75,8 @@ export async function onRequestGet(context) {
       status,
       open: day.open,
       schedule: day.schedule,
+      onLeave,
+      leaveUntil: employee.leave_until || null,
     };
   });
 

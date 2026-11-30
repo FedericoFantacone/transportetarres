@@ -1,4 +1,4 @@
-import { isValidTime } from "./time.js";
+import { isValidTime, todayLocal } from "./time.js";
 
 export const DEFAULT_SCHEDULE = {
   days: [1, 2, 3, 4, 5],
@@ -35,6 +35,14 @@ export function scheduleFromRows(rows) {
   };
 }
 
+export function isOnLeave(employee, today = todayLocal()) {
+  if (!employee || employee.on_leave !== 1) return false;
+  const until = employee.leave_until;
+  if (!until) return true;
+  // El día de regreso el empleado ya vuelve a trabajar.
+  return today < String(until);
+}
+
 export function employeeView(employee, schedule, extra = {}) {
   return {
     id: employee.id,
@@ -47,6 +55,8 @@ export function employeeView(employee, schedule, extra = {}) {
     location: employee.location || "",
     phone: employee.phone,
     active: employee.active === 1,
+    onLeave: isOnLeave(employee),
+    leaveUntil: employee.leave_until || null,
     username: employee.legajo,
     schedule,
     ...extra,
@@ -73,6 +83,11 @@ export function validateEmployeeInput(body, { requirePin = false } = {}) {
   return {
     value: { legajo, firstName, lastName, position, area, phone, pin, location },
   };
+}
+
+export async function employeesHaveLeaveColumns(db) {
+  const { results } = await db.prepare("PRAGMA table_info(employees)").all();
+  return (results || []).some((row) => row.name === "on_leave");
 }
 
 export async function insertSchedules(db, employeeId, schedule) {

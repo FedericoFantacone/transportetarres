@@ -127,6 +127,11 @@ export function summarizeMonth(month, entries, schedules, startDate = null, date
   const days = dates.map((date) =>
     summarizeDay(date, entries, schedules[weekdayOf(date)], startDate)
   );
+  return { days, totals: monthTotals(days) };
+}
+
+/** Recalcula los totales del mes a partir de los días ya armados. */
+export function monthTotals(days) {
   const totals = {
     workedMinutes: 0,
     daysWorked: 0,
@@ -136,7 +141,7 @@ export function summarizeMonth(month, entries, schedules, startDate = null, date
     incomplete: 0,
   };
   for (const day of days) {
-    if (day.status === "future" || day.status === "rest" || day.status === "before") continue;
+    if (day.status === "future" || day.status === "rest" || day.status === "before" || day.status === "leave") continue;
     if (day.firstIn) totals.daysWorked += 1;
     else totals.absences += 1;
     totals.workedMinutes += day.workedMinutes;
@@ -146,7 +151,22 @@ export function summarizeMonth(month, entries, schedules, startDate = null, date
     }
     if (day.status === "incomplete") totals.incomplete += 1;
   }
-  return { days, totals };
+  return totals;
+}
+
+/**
+ * Marca como "licencia" los días sin fichajes desde hoy hasta la fecha de regreso.
+ * Los días con fichajes y el historial anterior se dejan intactos.
+ */
+export function applyLeave(days, onLeave, leaveUntil, today = todayLocal()) {
+  if (!onLeave) return days;
+  return days.map((day) => {
+    if (day.firstIn) return day;
+    if (day.status === "future" || day.status === "before") return day;
+    if (day.date < today) return day;
+    if (leaveUntil && day.date >= leaveUntil) return day;
+    return { ...day, status: "leave" };
+  });
 }
 
 export function entriesForRange(entries) {

@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#f7f3ec">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/logo-mark.svg">
-<link rel="stylesheet" href="/assets/css/app.css?v=20261128k">
+<link rel="stylesheet" href="/assets/css/app.css?v=20261130a">
 <script src="/assets/js/theme.js?v=20261128a"></script>
-<script src="/assets/js/admin.js?v=20261128h" defer></script>
+<script src="/assets/js/admin.js?v=20261130a" defer></script>
 </head>
 <body>
 
@@ -389,13 +389,26 @@
         <p class="field-note">La tolerancia define a partir de cuántos minutos se marca llegada tarde.</p>
       </div>
 
-      <label class="field" id="emp-active-wrap" hidden style="margin-top:16px">
-        <span>Estado</span>
-        <span style="display:flex;align-items:center;gap:9px;min-height:30px">
-          <input type="checkbox" id="emp-active" checked style="width:18px;height:18px;min-height:0">
-          <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">Empleado activo</span>
-        </span>
-      </label>
+      <div id="emp-active-wrap" hidden style="margin-top:16px">
+        <label class="field">
+          <span>Estado</span>
+          <span style="display:flex;align-items:center;gap:9px;min-height:30px">
+            <input type="checkbox" id="emp-active" checked style="width:18px;height:18px;min-height:0">
+            <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">Empleado activo</span>
+          </span>
+        </label>
+        <label class="field" style="margin-top:12px">
+          <span>Licencia</span>
+          <span style="display:flex;align-items:center;gap:9px;min-height:30px">
+            <input type="checkbox" id="emp-leave" style="width:18px;height:18px;min-height:0">
+            <span style="font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)">De licencia</span>
+          </span>
+        </label>
+        <label class="field" id="emp-leave-until-wrap" hidden style="margin-top:12px">
+          <span>Fecha de regreso (opcional)</span>
+          <input type="date" id="emp-leave-until">
+        </label>
+      </div>
 
       <div class="modal__foot">
         <button class="btn btn--danger" type="button" id="emp-deactivate" hidden>Dar de baja</button>

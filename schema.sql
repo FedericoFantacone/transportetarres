@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS employees (
   phone TEXT NOT NULL DEFAULT '',
   location TEXT NOT NULL DEFAULT '',
   active INTEGER NOT NULL DEFAULT 1,
+  on_leave INTEGER NOT NULL DEFAULT 0,
+  leave_until TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT
 );

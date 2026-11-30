@@ -9,8 +9,8 @@ import {
   toLocalDate,
   todayLocal,
 } from "../../_lib/time.js";
-import { scheduleMap, summarizeMonth } from "../../_lib/attendance.js";
-import { employeeView, scheduleFromRows } from "../../_lib/employees.js";
+import { applyLeave, monthTotals, scheduleMap, summarizeMonth } from "../../_lib/attendance.js";
+import { employeeView, isOnLeave, scheduleFromRows } from "../../_lib/employees.js";
 
 async function loadEmployee(db, id) {
   const employee = await db.prepare("SELECT * FROM employees WHERE id = ?").bind(id).first();
@@ -58,18 +58,23 @@ export async function onRequestGet(context) {
   if (!data) return apiError(404, "Empleado no encontrado.");
 
   const entries = await monthData(context.env, employeeId, month);
-  const { days, totals } = summarizeMonth(
+  const summary = summarizeMonth(
     month,
     entries,
     data.schedules,
     toLocalDate(data.employee.created_at)
+  );
+  const days = applyLeave(
+    summary.days,
+    isOnLeave(data.employee),
+    data.employee.leave_until || null
   );
 
   return json({
     employee: employeeView(data.employee, data.schedule),
     month,
     days,
-    totals,
+    totals: monthTotals(days),
   });
 }
 
