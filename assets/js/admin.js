@@ -324,7 +324,7 @@
                 <small>Legajo ${escapeHtml(employee.legajo)}${employee.position ? ` · ${escapeHtml(employee.position)}` : ""}</small>
               </div>
             </td>
-            <td class="num" data-label="Horario"><span class="sched-pill">${scheduleLabel(employee.schedule)}</span></td>
+            <td class="num" data-label="Horario">${scheduleLabel(employee.schedule)}</td>
             <td class="num" data-label="Entrada">${employee.firstIn ? `${employee.firstIn} ${late}` : "—"}</td>
             <td class="num" data-label="Salida">${employee.lastOut || "—"}</td>
             <td class="num" data-label="Horas">${employee.firstIn ? formatMinutes(employee.workedMinutes) : "—"}</td>
