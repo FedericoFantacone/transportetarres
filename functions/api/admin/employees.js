@@ -9,6 +9,7 @@ import {
   scheduleFromRows,
   validateEmployeeInput,
 } from "../../_lib/employees.js";
+import { loadLeaveMap, withLeave } from "../../_lib/leave.js";
 
 export async function onRequestGet(context) {
   const missing = requireDb(context.env);
@@ -34,10 +35,12 @@ export async function onRequestGet(context) {
   const loginByEmployee = {};
   for (const row of logins || []) loginByEmployee[row.employee_id] = row;
 
+  const leaveMap = await loadLeaveMap(context.env.DB);
+
   return json({
     today: todayLocal(),
     employees: (employees || []).map((employee) =>
-      employeeView(employee, scheduleFromRows(byEmployee[employee.id]), {
+      employeeView(withLeave(employee, leaveMap.get(employee.id)), scheduleFromRows(byEmployee[employee.id]), {
         lastLoginAt: loginByEmployee[employee.id]?.last_login_at || null,
         password: loginByEmployee[employee.id]?.password || null,
       })

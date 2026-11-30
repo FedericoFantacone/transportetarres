@@ -24,18 +24,21 @@ import {
   summarizeMonth,
 } from "../_lib/attendance.js";
 import { isOnLeave } from "../_lib/employees.js";
+import { loadLeave, withLeave } from "../_lib/leave.js";
 
 async function employeeContext(env, session) {
   const employee = await env.DB.prepare("SELECT * FROM employees WHERE id = ?")
     .bind(session.employee_id)
     .first();
   if (!employee) return null;
+  const leave = await loadLeave(env.DB, employee.id);
+  const employeeWithLeave = withLeave(employee, leave);
   const { results: scheduleRows } = await env.DB.prepare(
     "SELECT * FROM schedules WHERE employee_id = ?"
   )
     .bind(employee.id)
     .all();
-  return { employee, schedules: scheduleMap(scheduleRows) };
+  return { employee: employeeWithLeave, schedules: scheduleMap(scheduleRows) };
 }
 
 async function monthEntries(env, employeeId, month) {

@@ -3,6 +3,7 @@ import { requireUser } from "../../_lib/auth.js";
 import { geofenceFromSettings, getSettings } from "../../_lib/geo.js";
 import { todayLocal, weekdayOf, toLocalDate, toLocalTime } from "../../_lib/time.js";
 import { scheduleMap, summarizeDay } from "../../_lib/attendance.js";
+import { loadLeaveMap, withLeave } from "../../_lib/leave.js";
 import { isOnLeave } from "../../_lib/employees.js";
 export async function onRequestGet(context) {
   const missing = requireDb(context.env);
@@ -19,6 +20,7 @@ export async function onRequestGet(context) {
   const { results: employees } = await context.env.DB.prepare(
     "SELECT * FROM employees WHERE active = 1 ORDER BY last_name, first_name"
   ).all();
+  const leaveMap = await loadLeaveMap(context.env.DB);
   const { results: schedules } = await context.env.DB.prepare(
     "SELECT * FROM schedules"
   ).all();
@@ -40,6 +42,8 @@ export async function onRequestGet(context) {
   }
 
   const list = (employees || []).map((employee) => {
+    const leave = leaveMap.get(employee.id) || null;
+    const employeeWithLeave = withLeave(employee, leave);
     const map = scheduleMap(schedulesByEmployee[employee.id]);
     const day = summarizeDay(
       today,
@@ -56,7 +60,7 @@ export async function onRequestGet(context) {
       const limit = hour * 60 + minute + Number(schedule.tolerance_minutes || 0);
       if (currentMinutes < limit) status = "pending";
     }
-    const onLeave = isOnLeave(employee);
+    const onLeave = isOnLeave(employeeWithLeave);
     if (onLeave && !day.firstIn) status = "leave";
 
     return {
@@ -76,7 +80,7 @@ export async function onRequestGet(context) {
       open: day.open,
       schedule: day.schedule,
       onLeave,
-      leaveUntil: employee.leave_until || null,
+      leaveUntil: employeeWithLeave.leave_until || null,
     };
   });
 

@@ -2,13 +2,13 @@ import { apiError, json, readJson, requireDb, sameOrigin } from "../../../_lib/h
 import { audit, requireUser } from "../../../_lib/auth.js";
 import {
   employeeView,
-  employeesHaveLeaveColumns,
   insertSchedules,
   normalizeSchedule,
   scheduleFromRows,
   validateEmployeeInput,
 } from "../../../_lib/employees.js";
 import { isValidDate } from "../../../_lib/time.js";
+import { loadLeave, saveLeave, withLeave } from "../../../_lib/leave.js";
 
 function employeeId(context) {
   const id = Number(context.params?.id);
@@ -18,6 +18,8 @@ function employeeId(context) {
 async function loadEmployee(db, id) {
   const employee = await db.prepare("SELECT * FROM employees WHERE id = ?").bind(id).first();
   if (!employee) return null;
+  const leave = await loadLeave(db, id);
+  const employeeWithLeave = withLeave(employee, leave);
   const { results: scheduleRows } = await db
     .prepare("SELECT * FROM schedules WHERE employee_id = ? ORDER BY weekday")
     .bind(id)
@@ -27,7 +29,7 @@ async function loadEmployee(db, id) {
     .bind(id)
     .first();
   return {
-    employee,
+    employee: employeeWithLeave,
     schedule: scheduleFromRows(scheduleRows),
     lastLoginAt: user?.last_login_at || null,
     password: user?.password || null,
@@ -73,14 +75,6 @@ export async function onRequestPatch(context) {
   }
 
   const active = body?.active === undefined ? current.employee.active : body.active ? 1 : 0;
-  const leavesColumns = await employeesHaveLeaveColumns(context.env.DB);
-  const wantsLeave = Boolean(body?.onLeave) || Boolean(String(body?.leaveUntil || "").trim());
-  if (wantsLeave && !leavesColumns) {
-    return apiError(
-      409,
-      "La base de datos todavía no tiene las columnas de licencia. Aplicá migrate-leave.sql en el SQL editor de Cloudflare."
-    );
-  }
   const onLeave =
     body?.onLeave === undefined
       ? current.employee.on_leave === 1
@@ -99,37 +93,16 @@ export async function onRequestPatch(context) {
   if (!onLeave) leaveUntil = null;
   const now = new Date().toISOString();
 
-  if (leavesColumns) {
-    await context.env.DB.prepare(
-      `UPDATE employees
-          SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
-              active = ?, on_leave = ?, leave_until = ?, updated_at = ?
-        WHERE id = ?`
-    )
-      .bind(
-        firstName,
-        lastName,
-        position,
-        area,
-        phone,
-        location,
-        active,
-        onLeave,
-        leaveUntil,
-        now,
-        id
-      )
-      .run();
-  } else {
-    await context.env.DB.prepare(
-      `UPDATE employees
-          SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
-              active = ?, updated_at = ?
-        WHERE id = ?`
-    )
-      .bind(firstName, lastName, position, area, phone, location, active, now, id)
-      .run();
-  }
+  await context.env.DB.prepare(
+    `UPDATE employees
+        SET first_name = ?, last_name = ?, position = ?, area = ?, phone = ?, location = ?,
+            active = ?, updated_at = ?
+      WHERE id = ?`
+  )
+    .bind(firstName, lastName, position, area, phone, location, active, now, id)
+    .run();
+
+  await saveLeave(context.env.DB, id, onLeave ? { until: leaveUntil } : null);
 
   if (pin) {
     await context.env.DB.prepare(
@@ -188,20 +161,12 @@ export async function onRequestDelete(context) {
     .first();
   if (!employee) return apiError(404, "Empleado no encontrado.");
 
-  const leavesColumns = await employeesHaveLeaveColumns(context.env.DB);
-  if (leavesColumns) {
-    await context.env.DB.prepare(
-      "UPDATE employees SET active = 0, on_leave = 0, leave_until = NULL, updated_at = ? WHERE id = ?"
-    )
-      .bind(new Date().toISOString(), id)
-      .run();
-  } else {
-    await context.env.DB.prepare(
-      "UPDATE employees SET active = 0, updated_at = ? WHERE id = ?"
-    )
-      .bind(new Date().toISOString(), id)
-      .run();
-  }
+  await context.env.DB.prepare(
+    "UPDATE employees SET active = 0, updated_at = ? WHERE id = ?"
+  )
+    .bind(new Date().toISOString(), id)
+    .run();
+  await saveLeave(context.env.DB, id, null);
   await context.env.DB.prepare(
     "DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE employee_id = ?)"
   )
