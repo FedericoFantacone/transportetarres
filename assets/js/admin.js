@@ -193,17 +193,20 @@
   }
 
   function statusBadge(day) {
-    if (day.status === "in") return '<span class="badge badge--open">En curso</span>';
-    if (day.status === "incomplete") {
-      return '<span class="badge badge--open">Salida pendiente</span>';
-    }
-    if (day.status === "out") return '<span class="badge badge--out">Completa</span>';
+    const late = Number(day.lateMinutes || 0) > 0;
+    if (day.status === "in")
+      return `<span class="badge ${late ? "badge--late" : "badge--in"}">En curso</span>`;
+    if (day.status === "incomplete")
+      return `<span class="badge ${late ? "badge--late" : "badge--in"}">Salida pendiente</span>`;
+    if (day.status === "out")
+      return `<span class="badge ${late ? "badge--late" : "badge--in"}">Completa</span>`;
     if (day.status === "leave") {
       const until = day.leaveUntil ? ` <small class="badge-note">vuelve ${shortDate(day.leaveUntil)}</small>` : "";
       return `<span class="badge badge--leave">Licencia</span>${until}`;
     }
     if (day.status === "absent") return '<span class="badge badge--absent">Ausente</span>';
     if (day.status === "pending") return '<span class="badge">Sin fichar</span>';
+    if (day.status === "fuera") return '<span class="badge badge--rest">Fuera de horario</span>';
     if (day.status === "future") return '<span class="badge badge--rest">—</span>';
     return '<span class="badge badge--rest">Franco</span>';
   }

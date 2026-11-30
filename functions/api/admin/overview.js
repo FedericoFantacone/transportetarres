@@ -56,9 +56,15 @@ export async function onRequestGet(context) {
     let status = day.status;
     const schedule = map[weekday];
     if (status === "absent" && schedule) {
-      const [hour, minute] = schedule.start_time.split(":").map(Number);
-      const limit = hour * 60 + minute + Number(schedule.tolerance_minutes || 0);
-      if (currentMinutes < limit) status = "pending";
+      const toMinutes = (value) => {
+        const [h, m] = String(value).split(":").map(Number);
+        return h * 60 + (m || 0);
+      };
+      const startMin = toMinutes(schedule.start_time);
+      const endMin = toMinutes(schedule.end_time);
+      if (currentMinutes < startMin) status = "fuera";
+      else if (currentMinutes <= endMin) status = "pending";
+      else status = "absent";
     }
     const onLeave = isOnLeave(employeeWithLeave);
     if (onLeave && !day.firstIn) status = "leave";
