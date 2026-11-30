@@ -2,7 +2,7 @@ import { apiError, json, requireDb } from "../../_lib/http.js";
 import { requireUser } from "../../_lib/auth.js";
 import { geofenceFromSettings, getSettings } from "../../_lib/geo.js";
 import { todayLocal, weekdayOf, toLocalDate, toLocalTime } from "../../_lib/time.js";
-import { summarizeDay } from "../../_lib/attendance.js";
+import { scheduleMap, summarizeDay } from "../../_lib/attendance.js";
 
 export async function onRequestGet(context) {
   const missing = requireDb(context.env);
@@ -30,8 +30,8 @@ export async function onRequestGet(context) {
 
   const schedulesByEmployee = {};
   for (const row of schedules || []) {
-    schedulesByEmployee[row.employee_id] ||= {};
-    schedulesByEmployee[row.employee_id][row.weekday] = row;
+    schedulesByEmployee[row.employee_id] ||= [];
+    schedulesByEmployee[row.employee_id].push(row);
   }
   const entriesByEmployee = {};
   for (const row of entries || []) {
@@ -40,7 +40,7 @@ export async function onRequestGet(context) {
   }
 
   const list = (employees || []).map((employee) => {
-    const map = schedulesByEmployee[employee.id] || {};
+    const map = scheduleMap(schedulesByEmployee[employee.id]);
     const day = summarizeDay(
       today,
       entriesByEmployee[employee.id] || [],

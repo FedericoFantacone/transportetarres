@@ -19,8 +19,12 @@ export function normalizeSchedule(input) {
   return { days: days.length ? days : DEFAULT_SCHEDULE.days, start, end, tolerance };
 }
 
+export function defaultSchedule() {
+  return { ...DEFAULT_SCHEDULE, days: [...DEFAULT_SCHEDULE.days] };
+}
+
 export function scheduleFromRows(rows) {
-  if (!rows || !rows.length) return null;
+  if (!rows || !rows.length) return defaultSchedule();
   const days = rows.map((r) => r.weekday).sort((a, b) => a - b);
   const first = rows.find((r) => r.weekday === days[0]) || rows[0];
   return {

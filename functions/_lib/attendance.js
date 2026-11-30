@@ -10,10 +10,22 @@ import {
   todayLocal,
   weekdayOf,
 } from "./time.js";
+import { DEFAULT_SCHEDULE } from "./employees.js";
 
 export function scheduleMap(rows) {
   const map = {};
   for (const row of rows || []) map[row.weekday] = row;
+  // Sin horario cargado se usa el horario por defecto de la empresa (07:00 a 15:00).
+  if (!Object.keys(map).length) {
+    for (const weekday of DEFAULT_SCHEDULE.days) {
+      map[weekday] = {
+        weekday,
+        start_time: DEFAULT_SCHEDULE.start,
+        end_time: DEFAULT_SCHEDULE.end,
+        tolerance_minutes: DEFAULT_SCHEDULE.tolerance,
+      };
+    }
+  }
   return map;
 }
 
