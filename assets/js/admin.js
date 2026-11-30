@@ -181,6 +181,12 @@
     });
   }
 
+  function initials(employee) {
+    const first = String(employee.firstName || employee.name || "").trim().charAt(0);
+    const last = String(employee.lastName || "").trim().charAt(0);
+    return `${first}${last}`.toUpperCase() || "·";
+  }
+
   function scheduleLabel(schedule) {
     if (!schedule) return "Sin horario";
     return `${schedule.start} a ${schedule.end}`;
@@ -318,18 +324,21 @@
                 : "";
             return `
           <tr>
-            <td>
-              <div class="table__name">
-                <strong>${escapeHtml(employee.name)}</strong>
-                <small>Legajo ${escapeHtml(employee.legajo)}${employee.position ? ` · ${escapeHtml(employee.position)}` : ""}</small>
+            <td data-label="Empleado">
+              <div class="emp-cell">
+                <span class="emp-avatar emp-avatar--${locationClass(employee.location)}">${escapeHtml(initials(employee))}</span>
+                <div class="emp-info">
+                  <strong>${escapeHtml(employee.name)}</strong>
+                  <small>Legajo ${escapeHtml(employee.legajo)}${employee.position ? ` · ${escapeHtml(employee.position)}` : ""}</small>
+                </div>
               </div>
             </td>
-            <td class="num">${scheduleLabel(employee.schedule)}</td>
-            <td class="num">${employee.firstIn || "—"} ${late}</td>
-            <td class="num">${employee.lastOut || "—"}</td>
-            <td class="num">${employee.firstIn ? formatMinutes(employee.workedMinutes) : "—"}</td>
-            <td>${statusBadge(employee)}</td>
-            <td>
+            <td class="num" data-label="Horario"><span class="sched-pill">${scheduleLabel(employee.schedule)}</span></td>
+            <td class="num" data-label="Entrada">${employee.firstIn ? `${employee.firstIn} ${late}` : "—"}</td>
+            <td class="num" data-label="Salida">${employee.lastOut || "—"}</td>
+            <td class="num" data-label="Horas">${employee.firstIn ? formatMinutes(employee.workedMinutes) : "—"}</td>
+            <td data-label="Estado">${statusBadge(employee)}</td>
+            <td data-label="">
               <div class="table__actions">
                 <button class="btn btn--ghost btn--sm" type="button" data-view-employee="${employee.id}">Ver mes</button>
               </div>
@@ -390,19 +399,22 @@
                 : '<span class="badge badge--in">Activo</span>';
             return `
         <tr>
-          <td>
-            <div class="table__name">
-              <strong>${escapeHtml(employee.name)}</strong>
-              <small>Legajo ${escapeHtml(employee.legajo)}</small>
+          <td data-label="Empleado">
+            <div class="emp-cell">
+              <span class="emp-avatar emp-avatar--${locationClass(employee.location)}">${escapeHtml(initials(employee))}</span>
+              <div class="emp-info">
+                <strong>${escapeHtml(employee.name)}</strong>
+                <small>Legajo ${escapeHtml(employee.legajo)}</small>
+              </div>
             </div>
           </td>
-          <td class="num">${escapeHtml(employee.position || "—")}</td>
-          <td class="num">${escapeHtml(employee.location || "—")}</td>
-          <td class="num">${escapeHtml(employee.username || employee.legajo)}</td>
-          <td class="num">${escapeHtml(employee.password || "—")}</td>
-          <td class="num">${employee.lastLoginAt ? formatMoment(employee.lastLoginAt) : "Nunca"}</td>
-          <td>${state}</td>
-          <td>
+          <td class="num" data-label="Puesto">${escapeHtml(employee.position || "—")}</td>
+          <td class="num" data-label="Ubicación">${escapeHtml(employee.location || "—")}</td>
+          <td class="num" data-label="Usuario">${escapeHtml(employee.username || employee.legajo)}</td>
+          <td class="num" data-label="PIN">${escapeHtml(employee.password || "—")}</td>
+          <td class="num" data-label="Último ingreso">${employee.lastLoginAt ? formatMoment(employee.lastLoginAt) : "Nunca"}</td>
+          <td data-label="Estado">${state}</td>
+          <td data-label="">
             <div class="table__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-edit-employee="${employee.id}">Editar</button>
             </div>
