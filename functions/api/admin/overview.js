@@ -85,6 +85,7 @@ export async function onRequestGet(context) {
       status,
       open: day.open,
       schedule: day.schedule,
+      entries: day.entries,
       onLeave,
       leaveUntil: employeeWithLeave.leave_until || null,
     };

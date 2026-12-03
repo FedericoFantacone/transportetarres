@@ -186,6 +186,11 @@
     return `${schedule.start} a ${schedule.end}`;
   }
 
+  function punchLocation(entry) {
+    if (!entry || !entry.mapsUrl) return "";
+    return `<a class="geo-link" href="${entry.mapsUrl}" target="_blank" rel="noopener">Ver ubicación</a>`;
+  }
+
   function shortDate(value) {
     if (!value) return "";
     const [year, month, day] = String(value).slice(0, 10).split("-");
@@ -328,6 +333,9 @@
               employee.lateMinutes > 0
                 ? `<span class="badge badge--late">+${employee.lateMinutes} min</span>`
                 : "";
+            const entries = employee.entries || [];
+            const inEntry = entries.find((entry) => entry.type === "in");
+            const outEntry = [...entries].reverse().find((entry) => entry.type === "out");
             return `
           <tr>
             <td data-label="Empleado">
@@ -337,8 +345,8 @@
               </div>
             </td>
             <td class="num" data-label="Horario">${scheduleLabel(employee.schedule)}</td>
-            <td class="num" data-label="Entrada">${employee.firstIn ? `${employee.firstIn} ${late}` : "—"}</td>
-            <td class="num" data-label="Salida">${employee.lastOut || "—"}</td>
+            <td class="num" data-label="Entrada">${employee.firstIn ? `${employee.firstIn} ${late}${punchLocation(inEntry)}` : "—"}</td>
+            <td class="num" data-label="Salida">${employee.lastOut ? `${employee.lastOut}${punchLocation(outEntry)}` : "—"}</td>
             <td class="num" data-label="Horas">${employee.firstIn ? formatMinutes(employee.workedMinutes) : "—"}</td>
             <td data-label="Estado">${statusBadge(employee)}</td>
             <td data-label="">
@@ -747,12 +755,25 @@
             : entry.source === "web"
               ? "Desde el portal"
               : escapeHtml(entry.source);
+        const location = entry.mapsUrl
+          ? `<div class="entry-geo">
+              <a href="${entry.mapsUrl}" target="_blank" rel="noopener">Ver ubicación en el mapa</a>
+              <small>${[
+                entry.accuracy != null ? `precisión ±${entry.accuracy} m` : "",
+                entry.distance != null ? `${entry.distance} m de la empresa` : "",
+                `${entry.latitude.toFixed(5)}, ${entry.longitude.toFixed(5)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}</small>
+            </div>`
+          : "";
         return `
           <div class="inline-list" style="justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-2)">
             <span>
               <strong>${entry.type === "in" ? "Entrada" : "Salida"} ${entry.time}</strong>
               <span style="display:block;font-size:11px">${source}${entry.distance != null ? ` · ${entry.distance} m` : ""}</span>
               ${note}
+              ${location}
             </span>
             ${
               entry.voided

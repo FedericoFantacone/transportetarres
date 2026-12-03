@@ -139,7 +139,7 @@
 
   /* ---------- Vistas ---------- */
 
-  function getPosition() {
+  function getPosition(timeout = 20000) {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
         reject(new Error("Tu navegador no permite obtener la ubicación."));
@@ -163,7 +163,7 @@
             reject(new Error("No pudimos obtener tu ubicación. Salí a un lugar abierto y probá de nuevo."));
           }
         },
-        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout, maximumAge: 0 }
       );
     });
   }
@@ -210,8 +210,8 @@
       status.className = "punch__status";
       status.querySelector("span").textContent = `En la empresa desde las ${today.firstIn}`;
       el.punchNote.textContent = geoOn
-        ? "Validamos tu ubicación al fichar. El registro se guarda al instante."
-        : "El registro se guarda al instante.";
+        ? "Validamos tu ubicación y la guardamos junto al fichaje."
+        : "Si tu dispositivo lo permite, tu ubicación se guarda junto al fichaje.";
     } else if (today.firstIn) {
       el.punchBtn.dataset.action = "in";
       label.textContent = "Jornada completa";
@@ -229,8 +229,8 @@
       status.className = "punch__status punch__status--out";
       status.querySelector("span").textContent = "Sin fichajes hoy";
       el.punchNote.textContent = geoOn
-        ? "Tu ubicación se valida para confirmar que estás en la empresa."
-        : "El registro se guarda al instante.";
+        ? "Tu ubicación se valida y se guarda con el fichaje."
+        : "Si tu dispositivo lo permite, tu ubicación se guarda junto al fichaje.";
     }
 
     if (today.lateMinutes > 0) {
@@ -358,14 +358,16 @@
 
     try {
       let coords = {};
-      if (state.data?.geofence?.enabled) {
-        setLabel("Ubicando…");
-        try {
-          coords = await getPosition();
-        } catch (geoError) {
+      const needsLocation = Boolean(state.data?.geofence?.enabled);
+      setLabel("Ubicando…");
+      try {
+        coords = await getPosition(needsLocation ? 20000 : 6000);
+      } catch (geoError) {
+        if (needsLocation) {
           showAlert(geoError.message);
           return;
         }
+        coords = {};
       }
       setLabel("Registrando…");
       const result = await api("/api/time", {

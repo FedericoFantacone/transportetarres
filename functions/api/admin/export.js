@@ -71,6 +71,8 @@ export async function onRequestGet(context) {
         .map((e) => e.note)
         .filter(Boolean)
         .join(" | ");
+      const inEntry = day.entries.find((e) => e.type === "in");
+      const outEntry = [...day.entries].reverse().find((e) => e.type === "out");
       rows.push([
         employee.legajo,
         employee.last_name,
@@ -89,6 +91,8 @@ export async function onRequestGet(context) {
             : day.status === "in"
               ? "En curso"
               : "Presente",
+        inEntry?.mapsUrl || "",
+        outEntry?.mapsUrl || "",
         notes,
       ].map(csvCell).join(";"));
     }
@@ -106,6 +110,8 @@ export async function onRequestGet(context) {
     "Minutos",
     "Tardanza (min)",
     "Estado",
+    "Mapa entrada",
+    "Mapa salida",
     "Observaciones",
   ].join(";");
 

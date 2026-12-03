@@ -40,6 +40,7 @@ Página de marketing con:
 ### 3.2 Fichaje (entrada / salida)
 - Botón grande **"Fichar entrada"** / **"Fichar salida"**.
 - Al fichar se valida la **geocerca** (GPS del empleado vs. geocerca de su ubicación). Si está fuera, se rechaza con mensaje claro.
+- La ubicación GPS enviada al fichar **queda guardada** en la base de datos (coordenadas, precisión y distancia a la empresa), junto con la hora y el tipo de fichaje.
 - Mensaje inferior: "Registrá tu llegada" / "Registrá tu salida".
 - Muestra entrada, salida, horas trabajadas y estado del día.
 - Si la jornada ya está completa, el botón queda deshabilitado y se puede registrar otra entrada ("Jornada completa").
@@ -100,6 +101,8 @@ Creación de empleados: legajo único, PIN de 6 números obligatorio, horario po
 - Calendario mensual con días trabajados, ausencias, tardanzas, francos y licencias.
 - Totales: días trabajados, horas, llegadas tarde, ausencias.
 - Anulación de fichajes individuales.
+- Cada fichaje muestra la **ubicación registrada**: enlace "Ver ubicación" en la tabla "Hoy" y detalle con mapa, precisión y distancia en el modal del día.
+- La exportación CSV incluye columnas "Mapa entrada" y "Mapa salida" con el enlace a Google Maps.
 - Fichaje manual (agregar entrada/salida a un empleado en una fecha/hora).
 - Exportación a CSV.
 

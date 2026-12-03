@@ -30,6 +30,17 @@ export function scheduleMap(rows) {
 }
 
 export function entryView(entry) {
+  const latitude = entry.latitude == null ? null : Number(entry.latitude);
+  const longitude = entry.longitude == null ? null : Number(entry.longitude);
+  const hasCoords =
+    latitude != null &&
+    longitude != null &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180 &&
+    !(latitude === 0 && longitude === 0);
+
   return {
     id: entry.id,
     type: entry.type,
@@ -40,6 +51,12 @@ export function entryView(entry) {
     distance: entry.distance_m != null ? Math.round(entry.distance_m) : null,
     insideGeofence:
       entry.inside_geofence == null ? null : entry.inside_geofence === 1,
+    latitude: hasCoords ? latitude : null,
+    longitude: hasCoords ? longitude : null,
+    accuracy: entry.accuracy_m != null ? Math.round(entry.accuracy_m) : null,
+    mapsUrl: hasCoords
+      ? `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`
+      : null,
     voided: Boolean(entry.voided_at),
     createdAt: entry.occurred_at,
   };

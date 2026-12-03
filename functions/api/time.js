@@ -157,15 +157,22 @@ export async function onRequestPost(context) {
   const settings = await getSettings(context.env);
   const geofence = geofenceFromSettings(settings, data.employee.location || "Mar del Plata");
 
+  const lat = Number(body?.latitude);
+  const lng = Number(body?.longitude);
+  const rawAccuracy = Number(body?.accuracy);
+  const hasCoords =
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180 &&
+    !(lat === 0 && lng === 0);
+  const accuracy = hasCoords && Number.isFinite(rawAccuracy) ? Math.round(rawAccuracy) : null;
+
   let distance = null;
   let inside = null;
-  let accuracy = null;
 
   if (geofence.enabled) {
-    const lat = Number(body?.latitude);
-    const lng = Number(body?.longitude);
-    accuracy = Number(body?.accuracy);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+    if (!hasCoords) {
       return apiError(
         400,
         "Necesitamos tu ubicación para fichar. Activá el GPS del celular y volvé a intentar."
@@ -180,6 +187,10 @@ export async function onRequestPost(context) {
         { distance: Math.round(distance), radius: geofence.radius }
       );
     }
+  } else if (hasCoords && geofence.lat != null && geofence.lng != null) {
+    // Sin geocerca activa igual guardamos la ubicación como dato informativo.
+    distance = haversineMeters(lat, lng, geofence.lat, geofence.lng);
+    inside = distance <= geofence.radius;
   }
 
   const today = todayLocal();
@@ -215,9 +226,9 @@ export async function onRequestPost(context) {
       now,
       today,
       "web",
-      geofence.enabled ? Number(body?.latitude) : null,
-      geofence.enabled ? Number(body?.longitude) : null,
-      geofence.enabled && Number.isFinite(accuracy) ? accuracy : null,
+      hasCoords ? lat : null,
+      hasCoords ? lng : null,
+      accuracy,
       distance != null ? Math.round(distance) : null,
       inside == null ? null : inside ? 1 : 0,
       await sha256(clientIp(context.request) + "|tarres-asistencia"),
